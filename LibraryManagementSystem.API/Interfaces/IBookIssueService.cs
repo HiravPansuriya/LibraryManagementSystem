@@ -1,0 +1,13 @@
+﻿using LibraryManagementSystem.API.DTOs.BookIssues;
+
+namespace LibraryManagementSystem.API.Interfaces
+{
+    public interface IBookIssueService
+    {
+        Task<List<BookIssueResponseDto>> GetAllIssuesAsync();
+
+        Task<BookIssueResponseDto?> GetIssueByIdAsync(int id);
+
+        Task<BookIssueResponseDto> IssueBookAsync(CreateBookIssueDto dto);
+    }
+}

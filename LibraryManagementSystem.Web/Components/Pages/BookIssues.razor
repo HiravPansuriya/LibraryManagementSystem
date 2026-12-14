@@ -1,0 +1,455 @@
+﻿@page "/book-issues"
+
+@using LibraryManagementSystem.Web.Models.BookIssues
+@using LibraryManagementSystem.Web.Models.Books
+@using LibraryManagementSystem.Web.Models.Members
+@using LibraryManagementSystem.Web.Services
+
+@inject BookIssueApiService BookIssueApiService
+@inject BookApiService BookApiService
+@inject MemberApiService MemberApiService
+
+<PageTitle>Book Issue Management</PageTitle>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-4">
+
+        <div>
+            <h2>Book Issue Management</h2>
+
+            <p class="text-muted">
+                Issue books to registered library members.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="StartIssue">
+
+            + Issue New Book
+
+        </button>
+
+    </div>
+
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success">
+            @successMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+
+    @if (isFormVisible)
+    {
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5>Issue New Book</h5>
+            </div>
+
+            <div class="card-body">
+
+                <EditForm Model="formModel"
+                          OnValidSubmit="IssueBook">
+
+                    <DataAnnotationsValidator />
+
+                    <ValidationSummary />
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Select Book
+                            </label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="formModel.BookId">
+
+                                <option value="0">
+                                    -- Select Book --
+                                </option>
+
+                                @foreach (var book in availableBooks)
+                                {
+                                    <option value="@book.Id">
+                                        @book.Title
+                                        (Available: @book.AvailableCopies)
+                                    </option>
+                                }
+
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => formModel.BookId)" />
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Select Member
+                            </label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="formModel.MemberId">
+
+                                <option value="0">
+                                    -- Select Member --
+                                </option>
+
+                                @foreach (var member in activeMembers)
+                                {
+                                    <option value="@member.Id">
+                                        @member.FullName
+                                        (@member.Email)
+                                    </option>
+                                }
+
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => formModel.MemberId)" />
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Issue Date
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   value="@DateTime.Now.ToString("dd MMM yyyy")"
+                                   disabled />
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Due Date
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   value="@DateTime.Now.AddDays(14).ToString("dd MMM yyyy")"
+                                   disabled />
+
+                            <small class="text-muted">
+                                Standard borrowing period: 14 days.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    @if (availableBooks.Count == 0)
+                    {
+                        <div class="alert alert-warning">
+                            No books are currently available.
+                        </div>
+                    }
+
+                    @if (activeMembers.Count == 0)
+                    {
+                        <div class="alert alert-warning">
+                            No active members are available.
+                        </div>
+                    }
+
+
+                    <button type="submit"
+                            class="btn btn-success me-2"
+                            disabled="@isSaving">
+
+                        @(isSaving
+                            ? "Processing..."
+                            : "Confirm Issue")
+
+                    </button>
+
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="CancelForm"
+                            disabled="@isSaving">
+
+                        Cancel
+
+                    </button>
+
+                </EditForm>
+
+            </div>
+
+        </div>
+    }
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h5>Book Issue History</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (isLoading)
+            {
+                <p>Loading issue records...</p>
+            }
+            else if (issues.Count == 0)
+            {
+                <div class="alert alert-info">
+                    No books have been issued yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered
+                        table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Issue ID</th>
+                                <th>Book Title</th>
+                                <th>ISBN</th>
+                                <th>Member Name</th>
+                                <th>Email</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var issue in issues)
+                            {
+                                <tr>
+
+                                    <td>@issue.Id</td>
+
+                                    <td>@issue.BookTitle</td>
+
+                                    <td>@issue.ISBN</td>
+
+                                    <td>@issue.MemberName</td>
+
+                                    <td>@issue.MemberEmail</td>
+
+                                    <td>
+                                        @issue.IssuedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @issue.DueDateUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+
+                                        @if (issue.Status == "Issued")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Issued
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">
+                                                Returned
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@code {
+
+    private List<BookIssueDto> issues = new();
+
+    private List<BookDto> books = new();
+
+    private List<MemberDto> members = new();
+
+    private List<BookDto> availableBooks = new();
+
+    private List<MemberDto> activeMembers = new();
+
+    private BookIssueFormModel formModel = new();
+
+    private bool isLoading = true;
+
+    private bool isSaving = false;
+
+    private bool isFormVisible = false;
+
+    private string successMessage = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+
+    // Initialize Page
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+
+    // Load All Required Data
+    private async Task LoadData()
+    {
+        isLoading = true;
+
+        try
+        {
+            issues = (await BookIssueApiService.GetIssuesAsync()).OrderBy(i => i.Id).ToList();
+
+            books = (await BookApiService.GetBooksAsync()).OrderBy(b => b.Id).ToList();
+
+            members = (await MemberApiService.GetMembersAsync()).OrderBy(m => m.Id).ToList();
+
+            availableBooks = books
+                .Where(b => b.AvailableCopies > 0)
+                .ToList();
+
+            activeMembers = members
+                .Where(m => m.IsActive)
+                .ToList();
+
+            errorMessage = string.Empty;
+        }
+        catch (Exception)
+        {
+            errorMessage =
+                "Unable to load data. Please check the API connection.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+
+    // Open Issue Form
+    private void StartIssue()
+    {
+        formModel = new BookIssueFormModel();
+
+        isFormVisible = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+    }
+
+
+    // Issue Book
+    private async Task IssueBook()
+    {
+        isSaving = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        try
+        {
+            // Validate book selection
+            if(formModel.BookId <= 0)
+            {
+                errorMessage = "Please select a book.";
+                return;
+            }
+
+            // Validate member selection
+            if(formModel.MemberId <= 0)
+            {
+                errorMessage = "Please select a member.";
+                return;
+            }
+
+            // Issue Book API Call
+            await BookIssueApiService.IssueBookAsync(formModel);
+
+            successMessage = "Book issued successfully!";
+
+            isFormVisible = false;
+
+            formModel = new BookIssueFormModel();
+
+            await LoadData();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ex.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Conflict =>
+                    "Book cannot be issued. The member may be inactive or the book may be unavailable.",
+
+                System.Net.HttpStatusCode.NotFound =>
+                    "Selected book or member was not found.",
+
+                System.Net.HttpStatusCode.BadRequest =>
+                    "Please select a valid book and member.",
+
+                _ =>
+                    "Unable to issue the book. Please try again."
+            };
+        }
+        catch (Exception)
+        {
+            errorMessage =
+                "Something went wrong while issuing the book.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+
+    // Cancel Form
+    private void CancelForm()
+    {
+        isFormVisible = false;
+
+        formModel = new BookIssueFormModel();
+
+        errorMessage = string.Empty;
+    }
+
+}

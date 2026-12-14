@@ -23,6 +23,8 @@ builder.Services.AddScoped<IBookService, BookService>();
 
 builder.Services.AddScoped<IMemberService, MemberService>();
 
+builder.Services.AddScoped<IBookIssueService, BookIssueService>();
+
 // CORS Configuration
 builder.Services.AddCors(options =>
 {

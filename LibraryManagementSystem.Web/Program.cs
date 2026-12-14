@@ -16,6 +16,8 @@ builder.Services.AddScoped<BookApiService>();
 
 builder.Services.AddScoped<MemberApiService>();
 
+builder.Services.AddScoped<BookIssueApiService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

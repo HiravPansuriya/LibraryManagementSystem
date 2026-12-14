@@ -1,4 +1,14 @@
+using LibraryManagementSystem.API.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString =
+    builder.Configuration.GetConnectionString("LibraryDb")
+    ?? throw new InvalidOperationException(
+        "Library database connection string is missing.");
+
+builder.Services.AddDbContext<LibraryDbContext>(options => options.UseSqlServer(connectionString));
 
 // Register services
 builder.Services.AddControllers();

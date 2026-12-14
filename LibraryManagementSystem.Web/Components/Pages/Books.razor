@@ -1,0 +1,514 @@
+﻿@page "/books"
+
+@using LibraryManagementSystem.Web.Models.Books
+@using LibraryManagementSystem.Web.Services
+
+@inject BookApiService BookApiService
+
+<PageTitle>Book Management</PageTitle>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+            <h2>Book Management</h2>
+            <p class="text-muted">
+                Manage your library book collection.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="StartCreate">
+
+            + Add New Book
+
+        </button>
+
+    </div>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success">
+            @successMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+    @if (isFormVisible)
+    {
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5>
+                    @(selectedBookId == null
+                        ? "Add New Book"
+                        : "Edit Book")
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <EditForm Model="formModel"
+                          OnValidSubmit="SaveBook">
+
+                    <DataAnnotationsValidator />
+
+                    <ValidationSummary />
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Book Title
+                            </label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="formModel.Title" />
+
+                            <ValidationMessage
+                                For="@(() => formModel.Title)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Author
+                            </label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="formModel.Author" />
+
+                            <ValidationMessage
+                                For="@(() => formModel.Author)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                ISBN
+                            </label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="formModel.ISBN" />
+
+                            <ValidationMessage
+                                For="@(() => formModel.ISBN)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Category
+                            </label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="formModel.Category" />
+
+                            <ValidationMessage
+                                For="@(() => formModel.Category)" />
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">
+                                Description
+                            </label>
+
+                            <InputTextArea class="form-control"
+                                           @bind-Value="formModel.Description" />
+
+                            <ValidationMessage
+                                For="@(() => formModel.Description)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Total Copies
+                            </label>
+
+                            <InputNumber class="form-control"
+                                         @bind-Value="formModel.TotalCopies" />
+
+                            <ValidationMessage
+                                For="@(() => formModel.TotalCopies)" />
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success me-2"
+                            disabled="@isSaving">
+
+                        @(isSaving
+                            ? "Saving..."
+                            : selectedBookId == null
+                                ? "Add Book"
+                                : "Update Book")
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="CancelForm"
+                            disabled="@isSaving">
+
+                        Cancel
+
+                    </button>
+
+                </EditForm>
+
+            </div>
+
+        </div>
+    }
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h5>Books List</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (isLoading)
+            {
+                <p>Loading books...</p>
+            }
+            else if (books.Count == 0)
+            {
+                <div class="alert alert-info">
+                    No books found. Add your first book!
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered
+                                  table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>ISBN</th>
+                                <th>Category</th>
+                                <th>Total</th>
+                                <th>Available</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var book in books)
+                            {
+                                <tr>
+
+                                    <td>@book.Id</td>
+
+                                    <td>@book.Title</td>
+
+                                    <td>@book.Author</td>
+
+                                    <td>@book.ISBN</td>
+
+                                    <td>@book.Category</td>
+
+                                    <td>@book.TotalCopies</td>
+
+                                    <td>
+                                        @if (book.AvailableCopies > 0)
+                                        {
+                                            <span class="badge bg-success">
+                                                @book.AvailableCopies Available
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Unavailable
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1"
+                                                @onclick="() => StartEdit(book)">
+
+                                            Edit
+
+                                        </button>
+
+                                        <button class="btn btn-sm btn-danger"
+                                                @onclick="() => StartDelete(book.Id)">
+
+                                            Delete
+
+                                        </button>
+
+                                        @if (pendingDeleteId == book.Id)
+                                        {
+                                            <div class="mt-2">
+
+                                                <small class="text-danger">
+                                                    Confirm deletion?
+                                                </small>
+
+                                                <button class="btn btn-sm btn-danger ms-1"
+                                                        @onclick="ConfirmDelete">
+
+                                                    Yes
+
+                                                </button>
+
+                                                <button class="btn btn-sm btn-secondary ms-1"
+                                                        @onclick="CancelDelete">
+
+                                                    No
+
+                                                </button>
+
+                                            </div>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<BookDto> books = new();
+
+    private BookFormModel formModel = new();
+
+    private bool isLoading = true;
+
+    private bool isSaving = false;
+
+    private bool isFormVisible = false;
+
+    private int? selectedBookId = null;
+
+    private int? pendingDeleteId = null;
+
+    private string successMessage = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+
+    // Load Books
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBooks();
+    }
+
+
+    private async Task LoadBooks()
+    {
+        isLoading = true;
+
+        try
+        {
+            books = await BookApiService.GetBooksAsync();
+
+            errorMessage = string.Empty;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to load books. Please check the API connection.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+
+    // Start Create
+    private void StartCreate()
+    {
+        selectedBookId = null;
+
+        formModel = new BookFormModel();
+
+        isFormVisible = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+    }
+
+
+    // Start Edit
+    private void StartEdit(BookDto book)
+    {
+        selectedBookId = book.Id;
+
+        formModel = new BookFormModel
+        {
+            Title = book.Title,
+            Author = book.Author,
+            ISBN = book.ISBN,
+            Category = book.Category,
+            Description = book.Description,
+            TotalCopies = book.TotalCopies
+        };
+
+        isFormVisible = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+    }
+
+
+    // Save Book
+    private async Task SaveBook()
+    {
+        isSaving = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        try
+        {
+            if (selectedBookId == null)
+            {
+                await BookApiService.CreateBookAsync(formModel);
+
+                successMessage = "Book added successfully!";
+            }
+            else
+            {
+                await BookApiService.UpdateBookAsync(
+                    selectedBookId.Value,
+                    formModel);
+
+                successMessage = "Book updated successfully!";
+            }
+
+            isFormVisible = false;
+
+            selectedBookId = null;
+
+            await LoadBooks();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ex.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Conflict =>
+                    "A duplicate ISBN or business rule conflict occurred.",
+
+                System.Net.HttpStatusCode.BadRequest =>
+                    "Please check the submitted book information.",
+
+                System.Net.HttpStatusCode.NotFound =>
+                    "The requested book was not found.",
+
+                _ => "Unable to save the book. Please try again."
+            };
+        }
+        catch (Exception)
+        {
+            errorMessage = "Something went wrong while saving the book.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+
+    // Cancel Form
+    private void CancelForm()
+    {
+        isFormVisible = false;
+
+        selectedBookId = null;
+
+        formModel = new BookFormModel();
+
+        errorMessage = string.Empty;
+    }
+
+
+    // Start Delete
+    private void StartDelete(int id)
+    {
+        pendingDeleteId = id;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+
+    // Confirm Delete
+    private async Task ConfirmDelete()
+    {
+        if (pendingDeleteId == null)
+            return;
+
+        try
+        {
+            await BookApiService.DeleteBookAsync(
+                pendingDeleteId.Value);
+
+            successMessage = "Book deleted successfully!";
+
+            pendingDeleteId = null;
+
+            await LoadBooks();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ex.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Conflict =>
+                    "This book cannot be deleted because it has issue history.",
+
+                System.Net.HttpStatusCode.NotFound =>
+                    "Book not found.",
+
+                _ => "Unable to delete the book."
+            };
+
+            pendingDeleteId = null;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Something went wrong while deleting the book.";
+
+            pendingDeleteId = null;
+        }
+    }
+
+
+    // Cancel Delete
+    private void CancelDelete()
+    {
+        pendingDeleteId = null;
+    }
+
+}

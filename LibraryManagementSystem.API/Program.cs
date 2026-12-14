@@ -1,5 +1,7 @@
-using LibraryManagementSystem.API.Data;
 using Microsoft.EntityFrameworkCore;
+using LibraryManagementSystem.API.Data;
+using LibraryManagementSystem.API.Interfaces;
+using LibraryManagementSystem.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +18,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddScoped<IBookService, BookService>();
 
 // CORS Configuration
 builder.Services.AddCors(options =>

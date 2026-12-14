@@ -1,4 +1,5 @@
 using LibraryManagementSystem.Web.Components;
+using LibraryManagementSystem.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,8 @@ builder.Services.AddHttpClient("LibraryApi", client =>
 {
     client.BaseAddress = new Uri("https://localhost:7259/");
 });
+
+builder.Services.AddScoped<BookApiService>();
 
 var app = builder.Build();
 

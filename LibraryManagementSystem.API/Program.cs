@@ -1,20 +1,35 @@
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// Register services
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
+
+builder.Services.AddAuthorization();
+
+// CORS Configuration
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("BlazorFrontend", policy =>
+    {
+        policy
+            .WithOrigins("https://localhost:7188")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure middleware
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("BlazorFrontend");
 
 app.UseAuthorization();
 

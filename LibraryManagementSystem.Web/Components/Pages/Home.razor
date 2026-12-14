@@ -1,7 +1,61 @@
 ﻿@page "/"
+@using System.Net.Http.Json
+@inject IHttpClientFactory HttpClientFactory
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Library Management System</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Library Management System</h1>
 
-Welcome to your new app.
+<p>Frontend and Backend Integration Test</p>
+
+@if (isLoading)
+{
+    <p>Connecting to API...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p style="color:red">
+        API Connection Failed: @errorMessage
+    </p>
+}
+else
+{
+    <p style="color:green">
+        @apiMessage
+    </p>
+}
+
+@code {
+    private bool isLoading = true;
+    private string? apiMessage;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var client = HttpClientFactory
+                .CreateClient("LibraryApi");
+
+            var response =
+                await client.GetFromJsonAsync<HealthResponse>(
+                    "api/health");
+
+            apiMessage = response?.Message;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private class HealthResponse
+    {
+        public bool Success { get; set; }
+        public string? Message { get; set; }
+    }
+}

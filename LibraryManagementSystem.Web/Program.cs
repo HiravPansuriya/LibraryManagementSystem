@@ -14,6 +14,8 @@ builder.Services.AddHttpClient("LibraryApi", client =>
 
 builder.Services.AddScoped<BookApiService>();
 
+builder.Services.AddScoped<MemberApiService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

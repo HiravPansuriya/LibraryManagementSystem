@@ -21,6 +21,8 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IBookService, BookService>();
 
+builder.Services.AddScoped<IMemberService, MemberService>();
+
 // CORS Configuration
 builder.Services.AddCors(options =>
 {

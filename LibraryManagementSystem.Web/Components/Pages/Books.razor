@@ -332,7 +332,7 @@
 
         try
         {
-            books = await BookApiService.GetBooksAsync();
+            books = (await BookApiService.GetBooksAsync()).OrderBy(book => book.Id).ToList();
 
             errorMessage = string.Empty;
         }

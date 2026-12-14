@@ -1,0 +1,530 @@
+﻿@page "/members"
+
+@using LibraryManagementSystem.Web.Models.Members
+@using LibraryManagementSystem.Web.Services
+
+@inject MemberApiService MemberApiService
+
+<PageTitle>Member Management</PageTitle>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-4">
+
+        <div>
+            <h2>Member Management</h2>
+
+            <p class="text-muted">
+                Register and manage library members.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="StartCreate">
+
+            + Register New Member
+
+        </button>
+
+    </div>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success">
+            @successMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+    @if (isFormVisible)
+    {
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5>
+                    @(selectedMemberId == null
+                        ? "Register New Member"
+                        : "Edit Member")
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <EditForm Model="formModel"
+                          OnValidSubmit="SaveMember">
+
+                    <DataAnnotationsValidator />
+
+                    <ValidationSummary />
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Full Name
+                            </label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="formModel.FullName" />
+
+                            <ValidationMessage For="@(() => formModel.FullName)" />
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Email Address
+                            </label>
+
+                            <InputText class="form-control"
+                                       type="email"
+                                       @bind-Value="formModel.Email" />
+
+                            <ValidationMessage For="@(() => formModel.Email)" />
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Phone Number
+                            </label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="formModel.PhoneNumber" />
+
+                            <ValidationMessage For="@(() => formModel.PhoneNumber)" />
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Address
+                            </label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="formModel.Address" />
+
+                            <ValidationMessage For="@(() => formModel.Address)" />
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success me-2"
+                            disabled="@isSaving">
+
+                        @(isSaving
+                            ? "Saving..."
+                            : selectedMemberId == null
+                                ? "Register Member"
+                                : "Update Member")
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            @onclick="CancelForm"
+                            disabled="@isSaving">
+
+                        Cancel
+
+                    </button>
+
+                </EditForm>
+
+            </div>
+
+        </div>
+    }
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h5>Members List</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (isLoading)
+            {
+                <p>Loading members...</p>
+            }
+            else if (members.Count == 0)
+            {
+                <div class="alert alert-info">
+                    No members registered yet.
+                    Register your first member!
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered
+                        table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Membership Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var member in members)
+                            {
+                                <tr>
+
+                                    <td>@member.Id</td>
+
+                                    <td>@member.FullName</td>
+
+                                    <td>@member.Email</td>
+
+                                    <td>
+                                        @(member.PhoneNumber ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(member.Address ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @member.MembershipDate.ToLocalTime().ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (member.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+
+                                        <button class="btn btn-sm btn-warning me-1"
+                                                @onclick="() => StartEdit(member)">
+
+                                            Edit
+
+                                        </button>
+
+                                        @if (member.IsActive)
+                                        {
+                                            <button class="btn btn-sm btn-danger"
+                                                    @onclick="() => StartStatusChange(member.Id, false)">
+
+                                                Deactivate
+
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm btn-success"
+                                                    @onclick="() => StartStatusChange(member.Id, true)">
+
+                                                Activate
+
+                                            </button>
+                                        }
+
+                                        @if (pendingMemberId == member.Id)
+                                        {
+                                            <div class="mt-2">
+
+                                                <small>
+                                                    Confirm
+                                                    @(pendingIsActive
+                                                        ? "activation"
+                                                        : "deactivation")?
+                                                </small>
+
+                                                <button class="btn btn-sm btn-primary ms-1"
+                                                        @onclick="ConfirmStatusChange">
+
+                                                    Yes
+
+                                                </button>
+
+                                                <button class="btn btn-sm btn-secondary ms-1"
+                                                        @onclick="CancelStatusChange">
+
+                                                    No
+
+                                                </button>
+
+                                            </div>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<MemberDto> members = new();
+
+    private MemberFormModel formModel = new();
+
+    private bool isLoading = true;
+
+    private bool isSaving = false;
+
+    private bool isFormVisible = false;
+
+    private int? selectedMemberId = null;
+
+    private int? pendingMemberId = null;
+
+    private bool pendingIsActive;
+
+    private string successMessage = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+
+    // Load Members
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMembers();
+    }
+
+
+    private async Task LoadMembers()
+    {
+        isLoading = true;
+
+        try
+        {
+            members = (await MemberApiService.GetMembersAsync()).OrderBy(member => member.Id).ToList();
+
+            errorMessage = string.Empty;
+        }
+        catch (Exception)
+        {
+            errorMessage =
+                "Unable to load members. Please check the API connection.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+
+    // Start Registration
+    private void StartCreate()
+    {
+        selectedMemberId = null;
+
+        formModel = new MemberFormModel();
+
+        isFormVisible = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+    }
+
+
+    // Start Edit
+    private void StartEdit(MemberDto member)
+    {
+        selectedMemberId = member.Id;
+
+        formModel = new MemberFormModel
+        {
+            FullName = member.FullName,
+            Email = member.Email,
+            PhoneNumber = member.PhoneNumber,
+            Address = member.Address
+        };
+
+        isFormVisible = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+    }
+
+
+    // Save Member
+    private async Task SaveMember()
+    {
+        isSaving = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        try
+        {
+            if (selectedMemberId == null)
+            {
+                await MemberApiService.CreateMemberAsync(formModel);
+
+                successMessage =
+                    "Member registered successfully!";
+            }
+            else
+            {
+                await MemberApiService.UpdateMemberAsync(
+                    selectedMemberId.Value,
+                    formModel);
+
+                successMessage =
+                    "Member updated successfully!";
+            }
+
+            isFormVisible = false;
+
+            selectedMemberId = null;
+
+            await LoadMembers();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ex.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Conflict =>
+                    "This email address is already registered.",
+
+                System.Net.HttpStatusCode.BadRequest =>
+                    "Please check the submitted member details.",
+
+                System.Net.HttpStatusCode.NotFound =>
+                    "Member not found.",
+
+                _ => "Unable to save member. Please try again."
+            };
+        }
+        catch (Exception)
+        {
+            errorMessage =
+                "Something went wrong while saving the member.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+
+    // Cancel Form
+    private void CancelForm()
+    {
+        isFormVisible = false;
+
+        selectedMemberId = null;
+
+        formModel = new MemberFormModel();
+
+        errorMessage = string.Empty;
+    }
+
+
+    // Start Status Change
+    private void StartStatusChange(int id, bool isActive)
+    {
+        pendingMemberId = id;
+
+        pendingIsActive = isActive;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+    }
+
+
+    // Confirm Status Change
+    private async Task ConfirmStatusChange()
+    {
+        if (pendingMemberId == null)
+            return;
+
+        try
+        {
+            if (pendingIsActive)
+            {
+                await MemberApiService.ActivateMemberAsync(
+                    pendingMemberId.Value);
+
+                successMessage =
+                    "Member activated successfully!";
+            }
+            else
+            {
+                await MemberApiService.DeactivateMemberAsync(
+                    pendingMemberId.Value);
+
+                successMessage =
+                    "Member deactivated successfully!";
+            }
+
+            pendingMemberId = null;
+
+            await LoadMembers();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Unable to update member status. Please try again.";
+
+            pendingMemberId = null;
+        }
+        catch (Exception)
+        {
+            errorMessage =
+                "Something went wrong while updating member status.";
+
+            pendingMemberId = null;
+        }
+    }
+
+
+    // Cancel Status Change
+    private void CancelStatusChange()
+    {
+        pendingMemberId = null;
+    }
+
+}

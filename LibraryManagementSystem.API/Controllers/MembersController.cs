@@ -2,9 +2,12 @@
 using LibraryManagementSystem.API.Interfaces;
 using LibraryManagementSystem.API.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using LibraryManagementSystem.API.Constants;
 
 namespace LibraryManagementSystem.API.Controllers
 {
+    [Authorize(Roles = UserRoles.Admin)]
     [ApiController]
     [Route("api/[controller]")]
     public class MembersController : ControllerBase

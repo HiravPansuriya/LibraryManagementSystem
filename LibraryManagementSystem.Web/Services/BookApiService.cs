@@ -1,75 +1,89 @@
-﻿using System.Net.Http.Json;
-using LibraryManagementSystem.Web.Models.Books;
+﻿using LibraryManagementSystem.Web.Models.Books;
 
 namespace LibraryManagementSystem.Web.Services
 {
     public class BookApiService
     {
-        private readonly HttpClient _httpClient;
+        private readonly AuthenticatedApiClient _apiClient;
 
-        public BookApiService(IHttpClientFactory factory)
+        public BookApiService(AuthenticatedApiClient apiClient)
         {
-            _httpClient = factory.CreateClient("LibraryApi");
+            _apiClient = apiClient;
         }
 
-        // GET: All Books
-        public async Task<List<BookDto>> GetBooksAsync(string? searchTerm = null, string? category = null, string? availability = null)
+        // GET: All Books with search and filters.
+        public async Task<List<BookDto>> GetBooksAsync(
+            string? searchTerm = null,
+            string? category = null,
+            string? availability = null)
         {
             var parameters = new List<string>();
 
-            if(!string.IsNullOrWhiteSpace(searchTerm))
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                parameters.Add($"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
+                parameters.Add(
+                    $"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
             }
 
-            if(!string.IsNullOrWhiteSpace(category))
+            if (!string.IsNullOrWhiteSpace(category))
             {
-                parameters.Add($"category={Uri.EscapeDataString(category)}");
+                parameters.Add(
+                    $"category={Uri.EscapeDataString(category)}");
             }
 
-            if(!string.IsNullOrWhiteSpace(availability))
+            if (!string.IsNullOrWhiteSpace(availability))
             {
-                parameters.Add($"availability={Uri.EscapeDataString(availability)}");
+                parameters.Add(
+                    $"availability={Uri.EscapeDataString(availability)}");
             }
 
             var url = "api/books";
 
-            if(parameters.Count > 0)
+            if (parameters.Count > 0)
             {
                 url += "?" + string.Join("&", parameters);
             }
 
-            return await _httpClient.GetFromJsonAsync<List<BookDto>>(url) ?? new List<BookDto>();
+            return await _apiClient.GetFromJsonAsync<List<BookDto>>(url)
+                   ?? new List<BookDto>();
         }
 
-        // GET: Book By ID
+        // GET: Book by ID.
         public async Task<BookDto?> GetBookByIdAsync(int id)
         {
-            return await _httpClient.GetFromJsonAsync<BookDto>($"api/books/{id}");
+            if (id <= 0)
+                throw new ArgumentException("Invalid book ID.", nameof(id));
+
+            return await _apiClient.GetFromJsonAsync<BookDto>(
+                $"api/books/{id}");
         }
 
-        // POST: Create Book
+        // POST: Create Book.
         public async Task CreateBookAsync(BookFormModel book)
         {
-            var response = await _httpClient.PostAsJsonAsync("api/books", book);
-
-            response.EnsureSuccessStatusCode();
+            await _apiClient.PostAsJsonAsync("api/books", book);
         }
 
-        // PUT: Update Book
-        public async Task UpdateBookAsync(int id, BookFormModel book)
+        // PUT: Update Book.
+        public async Task UpdateBookAsync(
+            int id,
+            BookFormModel book)
         {
-            var response = await _httpClient.PutAsJsonAsync($"api/books/{id}", book);
+            if (id <= 0)
+                throw new ArgumentException("Invalid book ID.", nameof(id));
 
-            response.EnsureSuccessStatusCode();
+            await _apiClient.PutAsJsonAsync(
+                $"api/books/{id}",
+                book);
         }
 
-        // DELETE: Delete Book
+        // DELETE: Delete Book.
         public async Task DeleteBookAsync(int id)
         {
-            var response = await _httpClient.DeleteAsync($"api/books/{id}");
+            if (id <= 0)
+                throw new ArgumentException("Invalid book ID.", nameof(id));
 
-            response.EnsureSuccessStatusCode();
+            await _apiClient.DeleteAsync($"api/books/{id}");
         }
     }
 }

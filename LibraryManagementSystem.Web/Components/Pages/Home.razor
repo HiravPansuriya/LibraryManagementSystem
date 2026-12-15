@@ -1,51 +1,754 @@
-﻿@page "/"
-@using System.Net.Http.Json
-@inject IHttpClientFactory HttpClientFactory
+﻿
+@page "/"
 
-<PageTitle>Library Management System</PageTitle>
+@using LibraryManagementSystem.Web.Models.Dashboard
+@using LibraryManagementSystem.Web.Services
 
-<h1>Library Management System</h1>
+@inject DashboardApiService DashboardService
 
-<p>Frontend and Backend Integration Test</p>
+@using Microsoft.AspNetCore.Components.Authorization
+@using LibraryManagementSystem.Web.Components.Pages
 
-@if (isLoading)
-{
-    <p>Connecting to API...</p>
-}
-else if (!string.IsNullOrEmpty(errorMessage))
-{
-    <p style="color:red">
-        API Connection Failed: @errorMessage
-    </p>
-}
-else
-{
-    <p style="color:green">
-        @apiMessage
-    </p>
-}
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Dashboard - Library Management System</PageTitle>
+
+<AuthorizeView Roles="Admin">
+    <Authorized>
+
+<div class="container-fluid py-4">
+
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">Library Dashboard</h1>
+            <p class="text-muted mb-0">
+                Overview of your library management system.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="LoadDashboardAsync"
+                disabled="@isLoading">
+            @if (isLoading)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <span>Loading...</span>
+            }
+            else
+            {
+                <span>↻ Refresh Dashboard</span>
+            }
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-warning" role="alert">
+            @errorMessage
+        </div>
+    }
+
+    @if (isLoading && summary == null)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-3">Loading dashboard statistics...</p>
+        </div>
+    }
+    else if (summary == null)
+    {
+        <div class="alert alert-danger">
+            Dashboard data could not be loaded.
+
+            <button class="btn btn-outline-danger btn-sm ms-2"
+                    @onclick="LoadDashboardAsync">
+                Try Again
+            </button>
+        </div>
+    }
+    else
+    {
+        <!-- Summary Cards -->
+        <div class="row g-4 mb-4">
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Total Book Titles</p>
+                            <h2 class="fw-bold mb-0">@summary.TotalBookTitles</h2>
+                        </div>
+                        <div class="fs-1">📚</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Total Copies</p>
+                            <h2 class="fw-bold mb-0">@summary.TotalCopies</h2>
+                        </div>
+                        <div class="fs-1">📖</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Available Copies</p>
+                            <h2 class="fw-bold text-success mb-0">
+                                @summary.AvailableCopies
+                            </h2>
+                        </div>
+                        <div class="fs-1">✅</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Active Members</p>
+                            <h2 class="fw-bold mb-0">@summary.ActiveMembers</h2>
+                        </div>
+                        <div class="fs-1">👥</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Currently Issued</p>
+                            <h2 class="fw-bold text-primary mb-0">
+                                @summary.CurrentlyIssued
+                            </h2>
+                        </div>
+                        <div class="fs-1">📕</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-2">Overdue Books</p>
+                            <h2 class="fw-bold text-danger mb-0">
+                                @summary.OverdueBooks
+                            </h2>
+                        </div>
+                        <div class="fs-1">⚠️</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="mb-3">
+            <h3 class="fw-bold">Library Analytics</h3>
+            <p class="text-muted">
+                Visual insights into books, issues and memberships.
+            </p>
+        </div>
+
+        @if (analytics == null && isLoading)
+        {
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary"></div>
+                <p class="text-muted mt-2">Loading analytics...</p>
+            </div>
+        }
+        else if (analytics == null)
+        {
+            <div class="alert alert-warning">
+                Analytics data is currently unavailable.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+
+                <!-- Book Category Distribution -->
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-1">
+                                Book Category Distribution
+                            </h5>
+
+                            <p class="text-muted small">
+                                Distribution based on total book copies.
+                            </p>
+
+                            @if (analytics.BookCategories.Count == 0)
+                            {
+                                <p class="text-muted text-center py-5">
+                                    No book category data available.
+                                </p>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-wrap align-items-center justify-content-center gap-4 py-3">
+
+                                    <div class="category-donut"
+                                         style="@CategoryGradient">
+                                        <div class="donut-center">
+                                            <strong>@summary.TotalCopies</strong>
+                                            <small>Total Copies</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="category-legend">
+                                        @foreach (var category in analytics.BookCategories)
+                                        {
+                                            var index = analytics.BookCategories.IndexOf(category);
+                                            var color = GetCategoryColor(index);
+
+                                            <div class="d-flex align-items-center mb-3">
+                                                <span class="legend-dot"
+                                                      style="background-color:@color">
+                                                </span>
+
+                                                <div class="ms-2">
+                                                    <div class="fw-semibold">
+                                                        @category.Category
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        @category.TotalCopies copies
+                                                        · @category.TotalBookTitles titles
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book Issue Statistics -->
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-1">
+                                Book Issue Statistics
+                            </h5>
+
+                            <p class="text-muted small">
+                                Current issue and return status.
+                            </p>
+
+                            @{
+                                var issueMaximum = Math.Max(
+                                    1,
+                                    Math.Max(
+                                        analytics.IssueStatistics.CurrentlyIssued,
+                                        Math.Max(
+                                            analytics.IssueStatistics.Returned,
+                                            analytics.IssueStatistics.Overdue)));
+                            }
+
+                            <div class="mt-4">
+
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="fw-semibold">Currently Issued</span>
+                                        <strong>
+                                            @analytics.IssueStatistics.CurrentlyIssued
+                                        </strong>
+                                    </div>
+
+                                    <div class="progress" style="height:14px">
+                                        <div class="progress-bar bg-primary"
+                                             role="progressbar"
+                                             style="width:@GetBarWidth(analytics.IssueStatistics.CurrentlyIssued, issueMaximum)">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="fw-semibold">Returned</span>
+                                        <strong>
+                                            @analytics.IssueStatistics.Returned
+                                        </strong>
+                                    </div>
+
+                                    <div class="progress" style="height:14px">
+                                        <div class="progress-bar bg-success"
+                                             role="progressbar"
+                                             style="width:@GetBarWidth(analytics.IssueStatistics.Returned, issueMaximum)">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="fw-semibold">Overdue</span>
+                                        <strong>
+                                            @analytics.IssueStatistics.Overdue
+                                        </strong>
+                                    </div>
+
+                                    <div class="progress" style="height:14px">
+                                        <div class="progress-bar bg-danger"
+                                             role="progressbar"
+                                             style="width:@GetBarWidth(analytics.IssueStatistics.Overdue, issueMaximum)">
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Membership Statistics -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-1">
+                                Monthly Membership Statistics
+                            </h5>
+
+                            <p class="text-muted small">
+                                New member registrations during the last 12 months.
+                            </p>
+
+                            @if (analytics.MonthlyMemberships.Count == 0)
+                            {
+                                <p class="text-muted text-center py-5">
+                                    No membership statistics available.
+                                </p>
+                            }
+                            else
+                            {
+                                    var monthlyMaximum = Math.Max(
+                                        1,
+                                        analytics.MonthlyMemberships.Max(
+                                            item => item.TotalRegistrations));
+                               
+
+                                <div class="monthly-chart">
+                                    @foreach (var month in analytics.MonthlyMemberships)
+                                    {
+                                        var height = month.TotalRegistrations == 0
+                                            ? 0
+                                            : Math.Max(
+                                                5,
+                                                month.TotalRegistrations * 100.0 / monthlyMaximum);
+
+                                        <div class="monthly-column">
+                                            <span class="monthly-value">
+                                                @month.TotalRegistrations
+                                            </span>
+
+                                            <div class="monthly-bar-area">
+                                                <div class="monthly-bar"
+                                                     title="@month.MonthName: @month.TotalRegistrations registrations"
+                                                     style="height:@(height)%">
+                                                </div>
+                                            </div>
+
+                                            <small class="monthly-label">
+                                                @month.MonthName
+                                            </small>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        }
+
+        
+        <!-- Recent Activities Section -->
+        <div class="mt-5 mb-3">
+            <h3 class="fw-bold">Recent Activities</h3>
+            <p class="text-muted">
+                Latest updates from your library.
+            </p>
+        </div>
+
+        @if (recentActivities == null)
+        {
+            <div class="alert alert-warning">
+                Recent activities are currently unavailable.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+
+                <!-- Recently Added Books -->
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">📚 Recently Added Books</h5>
+
+                            @if (recentActivities.RecentBooks.Count == 0)
+                            {
+                                <p class="text-muted">No books have been added yet.</p>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Book</th>
+                                                <th>Category</th>
+                                                <th>Added On</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var book in recentActivities.RecentBooks)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <div class="fw-semibold">@book.Title</div>
+                                                        <small class="text-muted">@book.Author</small>
+                                                    </td>
+                                                    <td>@book.Category</td>
+                                                    <td class="text-nowrap">
+                                                        @book.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recently Registered Members -->
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">👥 Recently Registered Members</h5>
+
+                            @if (recentActivities.RecentMembers.Count == 0)
+                            {
+                                <p class="text-muted">No members have registered yet.</p>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Member</th>
+                                                <th>Status</th>
+                                                <th>Joined</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var member in recentActivities.RecentMembers)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <div class="fw-semibold">@member.FullName</div>
+                                                        <small class="text-muted">@member.Email</small>
+                                                    </td>
+                                                    <td>
+                                                        @if (member.IsActive)
+                                                        {
+                                                            <span class="badge bg-success">Active</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-secondary">Inactive</span>
+                                                        }
+                                                    </td>
+                                                    <td class="text-nowrap">
+                                                        @member.MembershipDate.ToLocalTime().ToString("dd MMM yyyy")
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Book Issues -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">📖 Recent Book Issues</h5>
+
+                            @if (recentActivities.RecentBookIssues.Count == 0)
+                            {
+                                <p class="text-muted">No book issue records found.</p>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Book</th>
+                                                <th>Member</th>
+                                                <th>Issue Date</th>
+                                                <th>Due Date</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var issue in recentActivities.RecentBookIssues)
+                                            {
+                                                <tr>
+                                                    <td class="fw-semibold">@issue.BookTitle</td>
+                                                    <td>@issue.MemberName</td>
+                                                    <td class="text-nowrap">
+                                                        @issue.IssuedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                                    </td>
+                                                    <td class="text-nowrap">
+                                                        @issue.DueDateUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                                    </td>
+                                                    <td>
+                                                        @if (issue.Status == "Issued")
+                                                        {
+                                                            <span class="badge bg-primary">Issued</span>
+                                                        }
+                                                        else if (issue.Status == "Returned")
+                                                        {
+                                                            <span class="badge bg-success">Returned</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-secondary">@issue.Status</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        }
+
+
+        <!-- Dashboard Status -->
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h6 class="mb-1">Dashboard Status</h6>
+                    <span class="text-success">
+                        ● Connected to Library API
+                    </span>
+                </div>
+
+                <small class="text-muted">
+                    Last updated:
+                    @summary.GeneratedAtUtc.ToLocalTime().ToString("dd MMM yyyy, hh:mm:ss tt")
+                </small>
+            </div>
+        </div>
+    }
+
+</div>
+
+    </Authorized>
+</AuthorizeView>
+
+<AuthorizeView Roles="Member">
+    <Authorized>
+        <MemberDashboard />
+    </Authorized>
+</AuthorizeView>
+
+<style>
+    .category-donut {
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .donut-center {
+        width: 135px;
+        height: 135px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .donut-center strong {
+        font-size: 28px;
+    }
+
+    .donut-center small {
+        color: #6c757d;
+    }
+
+    .category-legend {
+        min-width: 180px;
+    }
+
+    .legend-dot {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .monthly-chart {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+        gap: 12px;
+        min-height: 260px;
+        padding: 20px 5px 0;
+        overflow-x: auto;
+    }
+
+    .monthly-column {
+        flex: 1;
+        min-width: 35px;
+        max-width: 90px;
+        height: 230px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .monthly-value {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .monthly-bar-area {
+        width: 100%;
+        height: 170px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .monthly-bar {
+        width: 65%;
+        min-height: 0;
+        background: #0d6efd;
+        border-radius: 6px 6px 0 0;
+        transition: height 0.3s ease;
+    }
+
+    .monthly-label {
+        margin-top: 9px;
+        color: #6c757d;
+    }
+</style>
 
 @code {
-    private bool isLoading = true;
-    private string? apiMessage;
+    private DashboardSummaryDto? summary;
+
+    private DashboardAnalyticsDto? analytics;
+
+    private bool isLoading;
+
     private string? errorMessage;
+
+    private DashboardRecentActivitiesDto? recentActivities;
+
+    private readonly string[] categoryColors =
+    {
+        "#0d6efd",
+        "#198754",
+        "#ffc107",
+        "#dc3545",
+        "#6f42c1",
+        "#fd7e14",
+        "#20c997",
+        "#6610f2"
+    };
 
     protected override async Task OnInitializedAsync()
     {
+        var authState =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        if (user.IsInRole("Admin"))
+        {
+            await LoadDashboardAsync();
+        }
+    }
+
+    private async Task LoadDashboardAsync()
+    {
+        if (isLoading)
+            return;
+
+        isLoading = true;
+        errorMessage = null;
+
         try
         {
-            var client = HttpClientFactory
-                .CreateClient("LibraryApi");
+            var summaryTask = DashboardService.GetSummaryAsync();
+            var analyticsTask = DashboardService.GetAnalyticsAsync();
+            var activitiesTask = DashboardService.GetRecentActivitiesAsync();
 
-            var response =
-                await client.GetFromJsonAsync<HealthResponse>(
-                    "api/health");
+            await Task.WhenAll(summaryTask, analyticsTask, activitiesTask);
 
-            apiMessage = response?.Message;
+            summary = await summaryTask;
+            analytics = await analyticsTask;
+            recentActivities = await activitiesTask;
+
+            if (summary == null)
+            {
+                errorMessage = "The API returned an empty dashboard summary.";
+            }
+        }
+        catch (ApiRequestException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage =
+                "Unable to connect to the Library API. Please check whether the API is running.";
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage =
+                "The dashboard request timed out. Please try again.";
         }
         catch (Exception ex)
         {
-            errorMessage = ex.Message;
+            errorMessage = $"An unexpected error occurred: {ex.Message}";
         }
         finally
         {
@@ -53,9 +756,53 @@ else
         }
     }
 
-    private class HealthResponse
+    private string GetCategoryColor(int index)
     {
-        public bool Success { get; set; }
-        public string? Message { get; set; }
+        return categoryColors[index % categoryColors.Length];
+    }
+
+    private string CategoryGradient
+    {
+        get
+        {
+            if (analytics == null)
+                return "background:#e9ecef";
+
+            var total = analytics.BookCategories.Sum(
+                item => item.TotalCopies);
+
+            if (total <= 0)
+                return "background:#e9ecef";
+
+            var stops = new List<string>();
+            var currentPercentage = 0.0;
+
+            for (var i = 0; i < analytics.BookCategories.Count; i++)
+            {
+                var category = analytics.BookCategories[i];
+
+                var percentage =
+                    category.TotalCopies * 100.0 / total;
+
+                var nextPercentage = currentPercentage + percentage;
+
+                var color = GetCategoryColor(i);
+
+                stops.Add(
+                    $"{color} {currentPercentage:F2}% {nextPercentage:F2}%");
+
+                currentPercentage = nextPercentage;
+            }
+
+            return $"background:conic-gradient({string.Join(", ", stops)})";
+        }
+    }
+
+    private static string GetBarWidth(int value, int maximum)
+    {
+        if (maximum <= 0)
+            return "0%";
+
+        return $"{value * 100.0 / maximum:F2}%";
     }
 }

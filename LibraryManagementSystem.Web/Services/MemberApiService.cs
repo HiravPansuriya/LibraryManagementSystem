@@ -1,89 +1,108 @@
 ﻿
-using System.Net.Http.Json;
 using LibraryManagementSystem.Web.Models.Members;
 
 namespace LibraryManagementSystem.Web.Services
 {
     public class MemberApiService
     {
-        private readonly HttpClient _httpClient;
+        private readonly AuthenticatedApiClient _apiClient;
 
-        public MemberApiService(IHttpClientFactory factory)
+        public MemberApiService(AuthenticatedApiClient apiClient)
         {
-            _httpClient = factory.CreateClient("LibraryApi");
+            _apiClient = apiClient;
         }
 
-        // GET: All Members
-        public async Task<List<MemberDto>> GetMembersAsync(string? searchTerm = null, bool? isActive = null, DateTime? membershipFrom = null, DateTime? membershipTo = null)
+        // GET: All Members with search and filters.
+        public async Task<List<MemberDto>> GetMembersAsync(
+            string? searchTerm = null,
+            bool? isActive = null,
+            DateTime? membershipFrom = null,
+            DateTime? membershipTo = null)
         {
             var parameters = new List<string>();
 
-            if(!string.IsNullOrWhiteSpace(searchTerm))
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                parameters.Add($"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
+                parameters.Add(
+                    $"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
             }
 
-            if(isActive.HasValue)
+            if (isActive.HasValue)
             {
-                parameters.Add($"isActive={isActive.Value.ToString().ToLowerInvariant()}");
+                parameters.Add(
+                    $"isActive={isActive.Value.ToString().ToLowerInvariant()}");
             }
 
-            if(membershipFrom.HasValue)
+            if (membershipFrom.HasValue)
             {
-                parameters.Add($"membershipFrom={membershipFrom.Value:yyyy-MM-dd}");
+                parameters.Add(
+                    $"membershipFrom={membershipFrom.Value:yyyy-MM-dd}");
             }
 
-            if(membershipTo.HasValue)
+            if (membershipTo.HasValue)
             {
-                parameters.Add($"membershipTo={membershipTo.Value:yyyy-MM-dd}");
+                parameters.Add(
+                    $"membershipTo={membershipTo.Value:yyyy-MM-dd}");
             }
 
             var url = "api/members";
 
-            if(parameters.Count > 0)
+            if (parameters.Count > 0)
             {
                 url += "?" + string.Join("&", parameters);
             }
 
-            return await _httpClient.GetFromJsonAsync<List<MemberDto>>(url) ?? new List<MemberDto>();
+            return await _apiClient.GetFromJsonAsync<List<MemberDto>>(url)
+                   ?? new List<MemberDto>();
         }
 
-        // GET: Member By ID
+        // GET: Member by ID.
         public async Task<MemberDto?> GetMemberByIdAsync(int id)
         {
-            return await _httpClient.GetFromJsonAsync<MemberDto>($"api/members/{id}");
+            if (id <= 0)
+                throw new ArgumentException("Invalid member ID.", nameof(id));
+
+            return await _apiClient.GetFromJsonAsync<MemberDto>(
+                $"api/members/{id}");
         }
 
-        // POST: Register Member
+        // POST: Register Member.
         public async Task CreateMemberAsync(MemberFormModel member)
         {
-            var response = await _httpClient.PostAsJsonAsync("api/members", member);
-
-            response.EnsureSuccessStatusCode();
+            await _apiClient.PostAsJsonAsync("api/members", member);
         }
 
-        // PUT: Update Member
-        public async Task UpdateMemberAsync(int id, MemberFormModel member)
+        // PUT: Update Member.
+        public async Task UpdateMemberAsync(
+            int id,
+            MemberFormModel member)
         {
-            var response = await _httpClient.PutAsJsonAsync($"api/members/{id}", member);
+            if (id <= 0)
+                throw new ArgumentException("Invalid member ID.", nameof(id));
 
-            response.EnsureSuccessStatusCode();
+            await _apiClient.PutAsJsonAsync(
+                $"api/members/{id}",
+                member);
         }
 
-        // PATCH: Deactivate Member
+        // PATCH: Deactivate Member.
         public async Task DeactivateMemberAsync(int id)
         {
-            var response = await _httpClient.PatchAsync($"api/members/{id}/deactivate", null);
+            if (id <= 0)
+                throw new ArgumentException("Invalid member ID.", nameof(id));
 
-            response.EnsureSuccessStatusCode();
+            await _apiClient.PatchAsync(
+                $"api/members/{id}/deactivate");
         }
 
-        // PATCH: Activate Member
+        // PATCH: Activate Member.
         public async Task ActivateMemberAsync(int id)
         {
-            var response = await _httpClient.PatchAsync($"api/members/{id}/activate", null);
+            if (id <= 0)
+                throw new ArgumentException("Invalid member ID.", nameof(id));
 
-            response.EnsureSuccessStatusCode();
+            await _apiClient.PatchAsync(
+                $"api/members/{id}/activate");
         }
     }
 }

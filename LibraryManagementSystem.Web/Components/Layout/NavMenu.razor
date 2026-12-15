@@ -1,4 +1,5 @@
-﻿
+﻿@using Microsoft.AspNetCore.Components.Authorization
+
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">
@@ -16,54 +17,89 @@
 
     <nav class="nav flex-column">
 
-        <div class="nav-item">
-            <NavLink class="nav-link"
-                     href=""
-                     Match="NavLinkMatch.All">
+        <AuthorizeView>
+            <Authorized>
 
-                <span class="bi bi-house-door-fill-nav-menu"
-                      aria-hidden="true"></span>
+                <div class="nav-item">
+                    <NavLink class="nav-link"
+                             href=""
+                             Match="NavLinkMatch.All">
 
-                Dashboard
+                        <span class="bi bi-house-door-fill-nav-menu"
+                              aria-hidden="true"></span>
 
-            </NavLink>
-        </div>
+                        Dashboard
 
-        <div class="nav-item">
-            <NavLink class="nav-link"
-                     href="books">
+                    </NavLink>
+                </div>
 
-                <span class="bi"
-                      aria-hidden="true">📚</span>
+                <div class="nav-item">
+                    <NavLink class="nav-link"
+                             href="books">
 
-                Book Management
+                        <span class="bi"
+                              aria-hidden="true">📚</span>
 
-            </NavLink>
-        </div>
+                        Book Management
 
-        <div class="nav-item">
-            <NavLink class="nav-link"
-                     href="members">
+                    </NavLink>
+                </div>
 
-                <span class="bi"
-                      aria-hidden="true">👥</span>
+                <AuthorizeView Roles="Admin">
+                    <Authorized Context="adminContext">
 
-                Member Management
+                        <div class="nav-item">
+                            <NavLink class="nav-link"
+                                     href="members">
 
-            </NavLink>
-        </div>
+                                <span class="bi"
+                                      aria-hidden="true">👥</span>
 
-        <div class="nav-item">
-            <NavLink class="nav-link"
-                     href="book-issues">
+                                Member Management
 
-                <span class="bi"
-                      aria-hidden="true">📖</span>
+                            </NavLink>
+                        </div>
 
-                Book Issue Management
+                        <div class="nav-item">
+                            <NavLink class="nav-link"
+                                     href="book-issues">
 
-            </NavLink>
-        </div>
+                                <span class="bi"
+                                      aria-hidden="true">📖</span>
+
+                                Book Issue Management
+
+                            </NavLink>
+                        </div>
+
+                    </Authorized>
+                </AuthorizeView>
+
+            </Authorized>
+
+            <NotAuthorized>
+
+                <div class="nav-item">
+                    <NavLink class="nav-link"
+                             href="login">
+
+                        Login
+
+                    </NavLink>
+                </div>
+
+                <div class="nav-item">
+                    <NavLink class="nav-link"
+                             href="register">
+
+                        Register
+
+                    </NavLink>
+                </div>
+
+            </NotAuthorized>
+
+        </AuthorizeView>
 
     </nav>
 

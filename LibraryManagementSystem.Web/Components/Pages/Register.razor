@@ -1,0 +1,176 @@
+﻿@page "/register"
+
+@using System.ComponentModel.DataAnnotations
+@using LibraryManagementSystem.Web.Models.Auth
+@using LibraryManagementSystem.Web.Services
+
+@inject AuthApiService AuthApi
+@inject NavigationManager Navigation
+
+<PageTitle>Register - LMS</PageTitle>
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-5">
+
+            <div class="card shadow">
+
+                <div class="card-body p-4">
+
+                    <h2 class="text-center mb-2">📚 LMS</h2>
+
+                    <h4 class="text-center mb-4">
+                        Create Account
+                    </h4>
+
+                    <EditForm Model="@registerModel"
+                              OnValidSubmit="HandleRegister">
+
+                        <DataAnnotationsValidator />
+
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Full Name</label>
+
+                            <InputText class="form-control"
+                                       @bind-Value="registerModel.FullName"
+                                       disabled="@isLoading" />
+
+                            <ValidationMessage For="@(() => registerModel.FullName)"
+                                               class="text-danger" />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Email</label>
+
+                            <InputText class="form-control"
+                                       type="email"
+                                       @bind-Value="registerModel.Email"
+                                       disabled="@isLoading" />
+
+                            <ValidationMessage For="@(() => registerModel.Email)"
+                                               class="text-danger" />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Password</label>
+
+                            <InputText class="form-control"
+                                       type="password"
+                                       @bind-Value="registerModel.Password"
+                                       disabled="@isLoading" />
+
+                            <ValidationMessage For="@(() => registerModel.Password)"
+                                               class="text-danger" />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Confirm Password</label>
+
+                            <InputText class="form-control"
+                                       type="password"
+                                       @bind-Value="registerModel.ConfirmPassword"
+                                       disabled="@isLoading" />
+
+                            <ValidationMessage For="@(() => registerModel.ConfirmPassword)"
+                                               class="text-danger" />
+
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(errorMessage))
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @errorMessage
+                            </div>
+                        }
+
+                        <button type="submit"
+                                class="btn btn-primary w-100"
+                                disabled="@isLoading">
+
+                            @if (isLoading)
+                            {
+                                <span>Registering...</span>
+                            }
+                            else
+                            {
+                                <span>Register</span>
+                            }
+
+                        </button>
+
+                    </EditForm>
+
+                    <p class="text-center mt-3">
+
+                        Already registered?
+
+                        <a href="/login">Login here</a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+    private RegisterRequest registerModel = new();
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading;
+
+    private async Task HandleRegister()
+    {
+        if (isLoading)
+            return;
+
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            var result = await AuthApi.RegisterAsync(registerModel);
+
+            if (result == null)
+            {
+                errorMessage = "Registration failed. Please try again.";
+                return;
+            }
+
+            Navigation.NavigateTo("/");
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to connect to the Library API.";
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

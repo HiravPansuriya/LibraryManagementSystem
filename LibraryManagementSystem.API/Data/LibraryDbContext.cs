@@ -16,6 +16,8 @@ namespace LibraryManagementSystem.API.Data
 
         public DbSet<BookIssue> BookIssues { get; set; }
 
+        public DbSet<ApplicationUser> Users { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -57,6 +59,35 @@ namespace LibraryManagementSystem.API.Data
                 .WithMany(m => m.Issues)
                 .HasForeignKey(i => i.MemberId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Application User Configuration
+
+            modelBuilder.Entity<ApplicationUser>(entity =>
+            {
+                entity.HasKey(u => u.Id);
+
+                entity.Property(u => u.FullName)
+                    .IsRequired()
+                    .HasMaxLength(150);
+
+                entity.Property(u => u.Email)
+                    .IsRequired()
+                    .HasMaxLength(256);
+
+                entity.Property(u => u.NormalizedEmail)
+                    .IsRequired()
+                    .HasMaxLength(256);
+
+                entity.Property(u => u.PasswordHash)
+                    .IsRequired();
+
+                entity.Property(u => u.Role)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.HasIndex(u => u.NormalizedEmail)
+                    .IsUnique();
+            });
         }
     }
 }

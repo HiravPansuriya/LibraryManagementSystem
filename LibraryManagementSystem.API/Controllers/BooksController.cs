@@ -1,9 +1,12 @@
 ﻿using LibraryManagementSystem.API.DTOs.Books;
 using LibraryManagementSystem.API.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using LibraryManagementSystem.API.Constants;
 
 namespace LibraryManagementSystem.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class BooksController : ControllerBase
@@ -53,6 +56,7 @@ namespace LibraryManagementSystem.API.Controllers
         }
 
         // POST: api/books
+        [Authorize(Roles = UserRoles.Admin)]
         [HttpPost]
         public async Task<IActionResult> CreateBook([FromBody] CreateBookDto dto)
         {
@@ -75,6 +79,7 @@ namespace LibraryManagementSystem.API.Controllers
         }
 
         // PUT: api/books/{id}
+        [Authorize(Roles = UserRoles.Admin)]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateBook(int id, [FromBody] UpdateBookDto dto)
         {
@@ -110,6 +115,7 @@ namespace LibraryManagementSystem.API.Controllers
         }
 
         // DELETE: api/books/{id}
+        [Authorize(Roles = UserRoles.Admin)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteBook(int id)
         {

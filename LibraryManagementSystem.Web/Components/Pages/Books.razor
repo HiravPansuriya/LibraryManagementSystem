@@ -1,8 +1,11 @@
 ﻿@using System.Linq
+@using Microsoft.AspNetCore.Authorization
 @page "/books"
 
 @using LibraryManagementSystem.Web.Models.Books
 @using LibraryManagementSystem.Web.Services
+
+@using Microsoft.AspNetCore.Components.Authorization
 
 @inject BookApiService BookApiService
 
@@ -20,12 +23,16 @@
             </p>
         </div>
 
-        <button class="btn btn-primary"
-                @onclick="StartCreate">
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <button class="btn btn-primary"
+                    @onclick="StartCreate">
 
-            + Add New Book
+                        + Add New Book
 
-        </button>
+                </button>
+            </Authorized>
+        </AuthorizeView>
 
     </div>
 
@@ -333,19 +340,27 @@
                                     </td>
 
                                     <td>
-                                        <button class="btn btn-sm btn-warning me-1"
-                                                @onclick="() => StartEdit(book)">
+                                        <AuthorizeView Roles="Admin">
+                                            <Authorized>
+                                                <button class="btn btn-sm btn-warning me-1"
+                                                    @onclick="() => StartEdit(book)">
 
-                                            Edit
+                                                    Edit
 
-                                        </button>
+                                                </button>
+                                            </Authorized>
+                                        </AuthorizeView>
 
-                                        <button class="btn btn-sm btn-danger"
-                                                @onclick="() => StartDelete(book.Id)">
+                                        <AuthorizeView Roles="Admin">
+                                            <Authorized>
+                                                <button class="btn btn-sm btn-danger"
+                                                    @onclick="() => StartDelete(book.Id)">
 
-                                            Delete
+                                                    Delete
 
-                                        </button>
+                                                </button>
+                                            </Authorized>
+                                        </AuthorizeView>
 
                                         @if (pendingDeleteId == book.Id)
                                         {

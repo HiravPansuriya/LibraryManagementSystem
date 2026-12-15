@@ -1,10 +1,13 @@
-﻿using LibraryManagementSystem.API.DTOs.BookIssues;
+﻿using LibraryManagementSystem.API.Constants;
+using LibraryManagementSystem.API.DTOs.BookIssues;
 using LibraryManagementSystem.API.Interfaces;
 using LibraryManagementSystem.API.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementSystem.API.Controllers
 {
+    [Authorize(Roles = UserRoles.Admin)]
     [ApiController]
     [Route("api/[controller]")]
     public class BookIssuesController : ControllerBase

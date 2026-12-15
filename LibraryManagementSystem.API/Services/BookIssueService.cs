@@ -164,5 +164,81 @@ namespace LibraryManagementSystem.API.Services
                 throw;
             }
         }
+
+
+        // POST: Return Book
+        public async Task<BookIssueResponseDto> ReturnBookAsync(int issueId)
+        {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            try
+            {
+                // Step 1: Find Issue Record and Related Book/Member
+                var bookIssue = await _context.BookIssues
+                    .Include(i => i.Book)
+                    .Include(i => i.Member)
+                    .FirstOrDefaultAsync(i => i.Id == issueId);
+
+                if(bookIssue == null)
+                {
+                    throw new KeyNotFoundException("Issue record not found.");
+                }
+
+                // Step 2: Check Issue Status
+                if(bookIssue.Status != BookIssueStatus.Issued)
+                {
+                    throw new InvalidOperationException("This book has already been returned.");
+                }
+
+                // Step 3: Validate Book Availability Count
+                if(bookIssue.Book.AvailableCopies >= bookIssue.Book.TotalCopies)
+                {
+                    throw new InvalidOperationException("Book availability cannot exceed total copies.");
+                }
+
+                // Step 4: Record Return Date
+                bookIssue.ReturnedAtUtc = DateTime.UtcNow;
+
+                // Step 5: Update Issue Status
+                bookIssue.Status = BookIssueStatus.Returned;
+
+                // Step 6: Increase Available Copies
+                bookIssue.Book.AvailableCopies++;
+
+                // Step 7: Save Changes
+                await _context.SaveChangesAsync();
+
+                // Step 8: Commit Transaction
+                await transaction.CommitAsync();
+
+                // Step 9: Return Updated Transaction
+                return new BookIssueResponseDto
+                {
+                    Id = bookIssue.Id,
+
+                    BookId = bookIssue.BookId,
+                    BookTitle = bookIssue.Book.Title,
+                    ISBN = bookIssue.Book.ISBN,
+
+                    MemberId = bookIssue.MemberId,
+                    MemberName = bookIssue.Member.FullName,
+                    MemberEmail = bookIssue.Member.Email,
+
+                    IssuedAtUtc = bookIssue.IssuedAtUtc,
+                    DueDateUtc = bookIssue.DueDateUtc,
+                    ReturnedAtUtc = bookIssue.ReturnedAtUtc,
+
+                    Status = bookIssue.Status.ToString()
+                };
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+
+                throw;
+            }
+        }
     }
 }

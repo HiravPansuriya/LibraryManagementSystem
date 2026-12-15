@@ -77,5 +77,40 @@ namespace LibraryManagementSystem.API.Controllers
                 });
             }
         }
+
+        // POST: api/bookissues/{id}/return
+        [HttpPost("{id:int}/return")]
+        public async Task<IActionResult> ReturnBook(int id)
+        {
+            if(id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Invalid issue ID."
+                });
+            }
+
+            try
+            {
+                var issue = await _bookIssueService.ReturnBookAsync(id);
+
+                return Ok(issue);
+            }
+            catch(KeyNotFoundException ex)
+            {
+                return NotFound(new
+                {
+                    message = ex.Message
+                });
+            }
+            catch(InvalidOperationException ex)
+            {
+                return Conflict(new
+                {
+                    message = ex.Message
+                });
+            }
+        }
+
     }
 }

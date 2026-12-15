@@ -9,5 +9,7 @@ namespace LibraryManagementSystem.API.Interfaces
         Task<BookIssueResponseDto?> GetIssueByIdAsync(int id);
 
         Task<BookIssueResponseDto> IssueBookAsync(CreateBookIssueDto dto);
+
+        Task<BookIssueResponseDto> ReturnBookAsync(int issueId);
     }
 }

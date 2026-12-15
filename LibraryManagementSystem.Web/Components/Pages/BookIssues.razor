@@ -236,7 +236,9 @@
                                 <th>Email</th>
                                 <th>Issue Date</th>
                                 <th>Due Date</th>
+                                <th>Returned Date</th>
                                 <th>Status</th>
+                                <th>Actions</th>
                             </tr>
 
                         </thead>
@@ -266,6 +268,17 @@
                                     </td>
 
                                     <td>
+                                        @if (issue.ReturnedAtUtc.HasValue)
+                                        {
+                                            @issue.ReturnedAtUtc.Value.ToLocalTime().ToString("dd MMM yyyy")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+
+                                    <td>
 
                                         @if (issue.Status == "Issued")
                                         {
@@ -278,6 +291,48 @@
                                             <span class="badge bg-success">
                                                 Returned
                                             </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (issue.Status == "Issued")
+                                        {
+                                            <button class="btn btn-sm btn-success" @onclick="() => StartReturn(issue.Id)">
+
+                                                Return
+
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">
+                                                Completed
+                                            </span>
+                                        }
+
+                                        @if (pendingReturnIssueId == issue.Id)
+                                        {
+                                            <div class="mt-2">
+
+                                                <small class="text-danger">
+                                                    Confirm book return?
+                                                </small>
+
+                                                <button class="btn btn-sm btn-success ms-1" @onclick="ConfirmReturn" disabled="@isSaving">
+
+                                                    Yes
+
+                                                </button>
+
+                                                <button class="btn btn-sm btn-secondary ms-1" @onclick="CancelReturn" disabled="@isSaving">
+
+                                                    No
+
+                                                </button>
+
+                                            </div>
                                         }
 
                                     </td>
@@ -318,6 +373,8 @@
     private bool isSaving = false;
 
     private bool isFormVisible = false;
+
+    private int? pendingReturnIssueId = null;
 
     private string successMessage = string.Empty;
 
@@ -450,6 +507,80 @@
         formModel = new BookIssueFormModel();
 
         errorMessage = string.Empty;
+    }
+
+    
+    // Start Return Confirmation
+    private void StartReturn(int issueId)
+    {
+        pendingReturnIssueId = issueId;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+    }
+
+
+    // Confirm Return
+    private async Task ConfirmReturn()
+    {
+        if (pendingReturnIssueId == null)
+            return;
+
+        isSaving = true;
+
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        try
+        {
+            await BookIssueApiService.ReturnBookAsync(
+                pendingReturnIssueId.Value);
+
+            successMessage =
+                "Book returned successfully!";
+
+            pendingReturnIssueId = null;
+
+            // Refresh Issue History and Book Availability
+            await LoadData();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = ex.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Conflict =>
+                    "This book has already been returned or cannot be returned.",
+
+                System.Net.HttpStatusCode.NotFound =>
+                    "Issue record not found.",
+
+                System.Net.HttpStatusCode.BadRequest =>
+                    "Invalid return request.",
+
+                _ =>
+                    "Unable to return the book. Please try again."
+            };
+
+            pendingReturnIssueId = null;
+        }
+        catch (Exception)
+        {
+            errorMessage =
+                "Something went wrong while returning the book.";
+
+            pendingReturnIssueId = null;
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+
+    // Cancel Return
+    private void CancelReturn()
+    {
+        pendingReturnIssueId = null;
     }
 
 }

@@ -31,5 +31,13 @@ namespace LibraryManagementSystem.Web.Services
 
             response.EnsureSuccessStatusCode();
         }
+
+        // POST: Return Book
+        public async Task ReturnBookAsync(int issueId)
+        {
+            var response = await _httpClient.PostAsync($"api/bookissues/{issueId}/return", null);
+
+            response.EnsureSuccessStatusCode();
+        }
     }
 }

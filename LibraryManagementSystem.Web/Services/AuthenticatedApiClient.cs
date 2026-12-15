@@ -1,4 +1,4 @@
-﻿
+﻿using System.Linq;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -138,6 +138,7 @@ private async Task ClearSessionAsync()
         await EnsureSuccessAsync(response, cancellationToken);
     }
 
+
     private async Task EnsureSuccessAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken)
@@ -145,16 +146,16 @@ private async Task ClearSessionAsync()
         if (response.IsSuccessStatusCode)
             return;
 
-        var message = await ReadErrorMessageAsync(
+        var exception = await CreateApiRequestExceptionAsync(
             response, cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.Unauthorized)
             await ClearSessionAsync();
 
-        throw new ApiRequestException(response.StatusCode, message);
+        throw exception;
     }
 
-    private static async Task<string> ReadErrorMessageAsync(
+    private static async Task<ApiRequestException> CreateApiRequestExceptionAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
@@ -181,59 +182,90 @@ private async Task ClearSessionAsync()
             _ => $"The API request failed with status {(int)response.StatusCode}."
         };
 
+        var message = fallback;
+        var errors = new Dictionary<string, string[]>();
+
         try
         {
             var content = await response.Content.ReadAsStringAsync(
                 cancellationToken);
 
-            if (string.IsNullOrWhiteSpace(content))
-                return fallback;
-
-            using var document = JsonDocument.Parse(content);
-            var root = document.RootElement;
-
-            foreach (var propertyName in new[]
-                     { "message", "detail", "title" })
+            if (!string.IsNullOrWhiteSpace(content))
             {
-                if (root.ValueKind == JsonValueKind.Object &&
-                    root.TryGetProperty(propertyName, out var value) &&
-                    value.ValueKind == JsonValueKind.String)
+                using var document = JsonDocument.Parse(content);
+                var root = document.RootElement;
+
+                if (root.ValueKind == JsonValueKind.Object)
                 {
-                    var text = value.GetString();
-
-                    if (!string.IsNullOrWhiteSpace(text))
-                        return text;
-                }
-            }
-
-            // ASP.NET Core validation error response.
-            if (root.ValueKind == JsonValueKind.Object &&
-                root.TryGetProperty("errors", out var errors) &&
-                errors.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var error in errors.EnumerateObject())
-                {
-                    if (error.Value.ValueKind != JsonValueKind.Array)
-                        continue;
-
-                    foreach (var item in error.Value.EnumerateArray())
+                    // Read message, detail or title (case-insensitive).
+                    foreach (var property in root.EnumerateObject())
                     {
-                        if (item.ValueKind == JsonValueKind.String)
+                        if (property.Name.Equals("message", StringComparison.OrdinalIgnoreCase) ||
+                            property.Name.Equals("detail", StringComparison.OrdinalIgnoreCase) ||
+                            property.Name.Equals("title", StringComparison.OrdinalIgnoreCase))
                         {
-                            var message = item.GetString();
+                            if (property.Value.ValueKind == JsonValueKind.String)
+                            {
+                                var value = property.Value.GetString();
 
-                            if (!string.IsNullOrWhiteSpace(message))
-                                return message;
+                                if (!string.IsNullOrWhiteSpace(value))
+                                {
+                                    message = value;
+                                    break;
+                                }
+                            }
                         }
+                    }
+
+                    // Read validation errors.
+                    foreach (var property in root.EnumerateObject())
+                    {
+                        if (!property.Name.Equals(
+                            "errors", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        if (property.Value.ValueKind != JsonValueKind.Object)
+                            continue;
+
+                        foreach (var error in property.Value.EnumerateObject())
+                        {
+                            if (error.Value.ValueKind != JsonValueKind.Array)
+                                continue;
+
+                            var messages = error.Value
+                                .EnumerateArray()
+                                .Where(item => item.ValueKind == JsonValueKind.String)
+                                .Select(item => item.GetString())
+                                .Where(value => !string.IsNullOrWhiteSpace(value))
+                                .Select(value => value!)
+                                .Distinct()
+                                .ToArray();
+
+                            if (messages.Length > 0)
+                                errors[error.Name] = messages;
+                        }
+                    }
+
+                    // If no general message exists, display validation errors.
+                    if (message == fallback && errors.Count > 0)
+                    {
+                        message = string.Join(
+                            " ",
+                            errors.Values.SelectMany(values => values));
                     }
                 }
             }
         }
         catch (JsonException)
         {
-            // Return the status-specific fallback for non-JSON responses.
+            // Keep the status-specific fallback.
         }
 
-        return fallback;
+        return new ApiRequestException(
+            response.StatusCode,
+            message,
+            errors);
     }
+
+
 }

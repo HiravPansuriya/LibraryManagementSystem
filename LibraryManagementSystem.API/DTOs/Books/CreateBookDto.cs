@@ -1,29 +1,41 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
+using LibraryManagementSystem.API.Validation;
 
 namespace LibraryManagementSystem.API.DTOs.Books
 {
     public class CreateBookDto
     {
         [Required(ErrorMessage = "Book title is required.")]
-        [MaxLength(200)]
+        [NotWhiteSpace]
+        [StringLength(200, MinimumLength = 1,
+            ErrorMessage = "Book title must not exceed 200 characters.")]
         public string Title { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Author name is required.")]
-        [MaxLength(150)]
+        [NotWhiteSpace]
+        [StringLength(150, MinimumLength = 1,
+            ErrorMessage = "Author name must not exceed 150 characters.")]
         public string Author { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "ISBN is required.")]
-        [MaxLength(20)]
+        [NotWhiteSpace]
+        [StringLength(20, MinimumLength = 1,
+            ErrorMessage = "ISBN must not exceed 20 characters.")]
         public string ISBN { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Category is required.")]
-        [MaxLength(100)]
+        [NotWhiteSpace]
+        [StringLength(100, MinimumLength = 1,
+            ErrorMessage = "Category must not exceed 100 characters.")]
         public string Category { get; set; } = string.Empty;
 
-        [MaxLength(1000)]
+        [StringLength(1000,
+            ErrorMessage = "Description must not exceed 1000 characters.")]
         public string? Description { get; set; }
 
-        [Range(1, int.MaxValue, ErrorMessage = "Total copies must be at least 1.")]
+        [Range(1, int.MaxValue,
+            ErrorMessage = "Total copies must be at least 1.")]
         public int TotalCopies { get; set; }
     }
 }

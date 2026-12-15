@@ -1,13 +1,16 @@
 using LibraryManagementSystem.API.Configuration;
 using LibraryManagementSystem.API.Data;
+using LibraryManagementSystem.API.DTOs.Common;
 using LibraryManagementSystem.API.Interfaces;
+using LibraryManagementSystem.API.Middleware;
 using LibraryManagementSystem.API.Models;
 using LibraryManagementSystem.API.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,8 +21,33 @@ var connectionString =
 
 builder.Services.AddDbContext<LibraryDbContext>(options => options.UseSqlServer(connectionString));
 
-// Register services
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(entry => entry.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    entry => entry.Key,
+                    entry => entry.Value!.Errors
+                        .Select(error =>
+                            string.IsNullOrWhiteSpace(error.ErrorMessage)
+                                ? "The supplied value is invalid."
+                                : error.ErrorMessage)
+                        .ToArray());
+
+            var response = new ApiErrorResponseDto
+            {
+                Message = "One or more validation errors occurred.",
+                StatusCode = StatusCodes.Status400BadRequest,
+                Errors = errors
+            };
+
+            return new BadRequestObjectResult(response);
+        };
+    });
 
 builder.Services.AddOpenApi();
 
@@ -108,6 +136,9 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Global Exception Handling Middleware
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 // Configure middleware
 if (app.Environment.IsDevelopment())

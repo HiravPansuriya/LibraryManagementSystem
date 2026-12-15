@@ -1,9 +1,10 @@
-﻿using LibraryManagementSystem.API.DTOs.Members;
-using LibraryManagementSystem.API.Interfaces;
-using LibraryManagementSystem.API.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+﻿
 using LibraryManagementSystem.API.Constants;
+using LibraryManagementSystem.API.DTOs.Common;
+using LibraryManagementSystem.API.DTOs.Members;
+using LibraryManagementSystem.API.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementSystem.API.Controllers
 {
@@ -19,12 +20,10 @@ namespace LibraryManagementSystem.API.Controllers
             _memberService = memberService;
         }
 
-        // GET : api/members
-        // GET : api/members?searchTerm=rahul
-        // GET : api/members? isActive = true
-        // GET : api/members? membershipFrom = 2026 - 12 - 01
+        // GET: api/members
         [HttpGet]
-        public async Task<IActionResult> GetAllMembers([FromQuery] MemberSearchDto filter)
+        public async Task<IActionResult> GetAllMembers(
+            [FromQuery] MemberSearchDto filter)
         {
             var members = await _memberService.SearchMembersAsync(filter);
 
@@ -35,21 +34,23 @@ namespace LibraryManagementSystem.API.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetMemberById(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid member ID."
+                    Message = "Invalid member ID.",
+                    StatusCode = 400
                 });
             }
 
             var member = await _memberService.GetMemberByIdAsync(id);
 
-            if(member == null)
+            if (member == null)
             {
-                return NotFound(new
+                return NotFound(new ApiErrorResponseDto
                 {
-                    message = "Member not found."
+                    Message = "Member not found.",
+                    StatusCode = 404
                 });
             }
 
@@ -58,80 +59,68 @@ namespace LibraryManagementSystem.API.Controllers
 
         // POST: api/members
         [HttpPost]
-        public async Task<IActionResult> CreateMember([FromBody] CreateMemberDto dto)
+        public async Task<IActionResult> CreateMember(
+            [FromBody] CreateMemberDto dto)
         {
-            try
-            {
-                var member = await _memberService.CreateMemberAsync(dto);
+            var member = await _memberService.CreateMemberAsync(dto);
 
-                return CreatedAtAction(
-                    nameof(GetMemberById),
-                    new { id = member.Id },
-                    member);
-            }
-            catch(InvalidOperationException ex)
-            {
-                return Conflict(new
-                {
-                    message = ex.Message
-                });
-            }
+            return CreatedAtAction(
+                nameof(GetMemberById),
+                new { id = member.Id },
+                member);
         }
 
         // PUT: api/members/{id}
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateMember(int id, [FromBody] UpdateMemberDto dto)
+        public async Task<IActionResult> UpdateMember(
+            int id,
+            [FromBody] UpdateMemberDto dto)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid member ID."
+                    Message = "Invalid member ID.",
+                    StatusCode = 400
                 });
             }
 
-            try
-            {
-                var member = await _memberService.UpdateMemberAsync(id, dto);
+            var member = await _memberService.UpdateMemberAsync(id, dto);
 
-                if(member == null)
-                {
-                    return NotFound(new
-                    {
-                        message = "Member not found."
-                    });
-                }
-
-                return Ok(member);
-            }
-            catch (InvalidOperationException ex)
+            if (member == null)
             {
-                return Conflict(new
+                return NotFound(new ApiErrorResponseDto
                 {
-                    message = ex.Message
+                    Message = "Member not found.",
+                    StatusCode = 404
                 });
             }
+
+            return Ok(member);
         }
 
         // PATCH: api/members/{id}/deactivate
         [HttpPatch("{id:int}/deactivate")]
         public async Task<IActionResult> DeactivateMember(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid member ID."
+                    Message = "Invalid member ID.",
+                    StatusCode = 400
                 });
             }
 
-            bool updated = await _memberService.SetMemberStatusAsync(id, false);
+            bool updated =
+                await _memberService.SetMemberStatusAsync(id, false);
 
-            if(!updated)
+            if (!updated)
             {
-                return NotFound(new
+                return NotFound(new ApiErrorResponseDto
                 {
-                    message = "Member not found."
+                    Message = "Member not found.",
+                    StatusCode = 404
                 });
             }
 
@@ -145,21 +134,24 @@ namespace LibraryManagementSystem.API.Controllers
         [HttpPatch("{id:int}/activate")]
         public async Task<IActionResult> ActivateMember(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid member ID."
+                    Message = "Invalid member ID.",
+                    StatusCode = 400
                 });
             }
 
-            bool updated = await _memberService.SetMemberStatusAsync(id, true);
+            bool updated =
+                await _memberService.SetMemberStatusAsync(id, true);
 
-            if(!updated)
+            if (!updated)
             {
-                return NotFound(new
+                return NotFound(new ApiErrorResponseDto
                 {
-                    message = "Member not found."
+                    Message = "Member not found.",
+                    StatusCode = 404
                 });
             }
 

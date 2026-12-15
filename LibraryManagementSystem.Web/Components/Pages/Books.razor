@@ -531,30 +531,24 @@
 
             await LoadBooks();
         }
-        catch (HttpRequestException ex)
+        
+        catch (ApiRequestException ex)
         {
-            errorMessage = ex.StatusCode switch
-            {
-                System.Net.HttpStatusCode.Conflict =>
-                    "A duplicate ISBN or business rule conflict occurred.",
-
-                System.Net.HttpStatusCode.BadRequest =>
-                    "Please check the submitted book information.",
-
-                System.Net.HttpStatusCode.NotFound =>
-                    "The requested book was not found.",
-
-                _ => "Unable to save the book. Please try again."
-            };
+            errorMessage = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to connect to the API. Please try again.";
         }
         catch (Exception)
         {
-            errorMessage = "Something went wrong while saving the book.";
+            errorMessage = "An unexpected error occurred while saving the book.";
         }
         finally
         {
             isSaving = false;
         }
+
     }
 
     // Cancel Form

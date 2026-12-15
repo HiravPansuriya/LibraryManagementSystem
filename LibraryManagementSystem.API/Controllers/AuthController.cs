@@ -20,40 +20,22 @@ namespace LibraryManagementSystem.API.Controllers
 
         // POST: api/auth/register
         [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterRequestDto dto)
+        public async Task<IActionResult> Register(
+            RegisterRequestDto dto)
         {
-            try
-            {
-                var result = await _authService.RegisterAsync(dto);
+            var result = await _authService.RegisterAsync(dto);
 
-                return Ok(result);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Conflict(new
-                {
-                    message = ex.Message
-                });
-            }
+            return Ok(result);
         }
 
         // POST: api/auth/login
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginRequestDto dto)
+        public async Task<IActionResult> Login(
+            LoginRequestDto dto)
         {
-            try
-            {
-                var result = await _authService.LoginAsync(dto);
+            var result = await _authService.LoginAsync(dto);
 
-                return Ok(result);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                return Unauthorized(new
-                {
-                    message = ex.Message
-                });
-            }
+            return Ok(result);
         }
     }
 }

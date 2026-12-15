@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿
+using System.Net;
 
 namespace LibraryManagementSystem.Web.Services
 {
@@ -6,18 +7,16 @@ namespace LibraryManagementSystem.Web.Services
     {
         public HttpStatusCode StatusCode { get; }
 
+        public Dictionary<string, string[]> Errors { get; }
+
         public ApiRequestException(
             HttpStatusCode statusCode,
-            string message)
+            string message,
+            Dictionary<string, string[]>? errors = null)
             : base(message)
         {
             StatusCode = statusCode;
+            Errors = errors ?? new Dictionary<string, string[]>();
         }
-
-        public bool IsUnauthorized =>
-            StatusCode == HttpStatusCode.Unauthorized;
-
-        public bool IsForbidden =>
-            StatusCode == HttpStatusCode.Forbidden;
     }
 }

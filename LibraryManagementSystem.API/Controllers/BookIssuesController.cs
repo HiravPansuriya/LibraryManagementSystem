@@ -1,7 +1,8 @@
-﻿using LibraryManagementSystem.API.Constants;
+﻿
+using LibraryManagementSystem.API.Constants;
 using LibraryManagementSystem.API.DTOs.BookIssues;
+using LibraryManagementSystem.API.DTOs.Common;
 using LibraryManagementSystem.API.Interfaces;
-using LibraryManagementSystem.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,14 +20,13 @@ namespace LibraryManagementSystem.API.Controllers
             _bookIssueService = bookIssueService;
         }
 
-        // GET : api/bookissues
-        // GET : api/bookissues? searchTerm = rahul
-        // GET : api/bookissues? status = Issued
-        // GET : api/bookissues? isOverdue = true
+        // GET: api/bookissues
         [HttpGet]
-        public async Task<IActionResult> GetAllIssues([FromQuery] BookIssueSearchDto filter)
+        public async Task<IActionResult> GetAllIssues(
+            [FromQuery] BookIssueSearchDto filter)
         {
-            var issues = await _bookIssueService.SearchIssuesAsync(filter);
+            var issues =
+                await _bookIssueService.SearchIssuesAsync(filter);
 
             return Ok(issues);
         }
@@ -35,21 +35,23 @@ namespace LibraryManagementSystem.API.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetIssueById(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid issue ID."
+                    Message = "Invalid issue ID.",
+                    StatusCode = 400
                 });
             }
 
             var issue = await _bookIssueService.GetIssueByIdAsync(id);
 
-            if(issue == null)
+            if (issue == null)
             {
-                return NotFound(new
+                return NotFound(new ApiErrorResponseDto
                 {
-                    message = "Issue record not found."
+                    Message = "Issue record not found.",
+                    StatusCode = 404
                 });
             }
 
@@ -58,66 +60,34 @@ namespace LibraryManagementSystem.API.Controllers
 
         // POST: api/bookissues
         [HttpPost]
-        public async Task<IActionResult> IssueBook([FromBody] CreateBookIssueDto dto)
+        public async Task<IActionResult> IssueBook(
+            [FromBody] CreateBookIssueDto dto)
         {
-            try
-            {
-                var issue = await _bookIssueService.IssueBookAsync(dto);
+            var issue = await _bookIssueService.IssueBookAsync(dto);
 
-                return CreatedAtAction(
-                    nameof(GetIssueById),
-                    new { id = issue.Id },
-                    issue);
-            }
-            catch(KeyNotFoundException ex)
-            {
-                return NotFound(new
-                {
-                    message = ex.Message
-                });
-            }
-            catch(InvalidOperationException ex)
-            {
-                return Conflict(new
-                {
-                    message = ex.Message
-                });
-            }
+            return CreatedAtAction(
+                nameof(GetIssueById),
+                new { id = issue.Id },
+                issue);
         }
 
         // POST: api/bookissues/{id}/return
         [HttpPost("{id:int}/return")]
         public async Task<IActionResult> ReturnBook(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid issue ID."
+                    Message = "Invalid issue ID.",
+                    StatusCode = 400
                 });
             }
 
-            try
-            {
-                var issue = await _bookIssueService.ReturnBookAsync(id);
+            var issue =
+                await _bookIssueService.ReturnBookAsync(id);
 
-                return Ok(issue);
-            }
-            catch(KeyNotFoundException ex)
-            {
-                return NotFound(new
-                {
-                    message = ex.Message
-                });
-            }
-            catch(InvalidOperationException ex)
-            {
-                return Conflict(new
-                {
-                    message = ex.Message
-                });
-            }
+            return Ok(issue);
         }
-
     }
 }

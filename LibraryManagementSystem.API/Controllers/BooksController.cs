@@ -1,8 +1,10 @@
-﻿using LibraryManagementSystem.API.DTOs.Books;
-using LibraryManagementSystem.API.Interfaces;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+﻿
 using LibraryManagementSystem.API.Constants;
+using LibraryManagementSystem.API.DTOs.Books;
+using LibraryManagementSystem.API.DTOs.Common;
+using LibraryManagementSystem.API.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementSystem.API.Controllers
 {
@@ -18,12 +20,10 @@ namespace LibraryManagementSystem.API.Controllers
             _bookService = bookService;
         }
 
-        // GET : api/books
-        // GET : api/books?searchTerm=clean
-        // GET : api/books?category=Programming
-        // GET : api/books?availability=Available
+        // GET: api/books
         [HttpGet]
-        public async Task<IActionResult> GetAllBooks([FromQuery] BookSearchDto filter)
+        public async Task<IActionResult> GetAllBooks(
+            [FromQuery] BookSearchDto filter)
         {
             var books = await _bookService.SearchBooksAsync(filter);
 
@@ -34,21 +34,23 @@ namespace LibraryManagementSystem.API.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetBookById(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid book ID."
+                    Message = "Invalid book ID.",
+                    StatusCode = 400
                 });
             }
 
             var book = await _bookService.GetBookByIdAsync(id);
 
-            if(book == null)
+            if (book == null)
             {
-                return NotFound(new
+                return NotFound(new ApiErrorResponseDto
                 {
-                    message = "Book not found."
+                    Message = "Book not found.",
+                    StatusCode = 404
                 });
             }
 
@@ -58,60 +60,45 @@ namespace LibraryManagementSystem.API.Controllers
         // POST: api/books
         [Authorize(Roles = UserRoles.Admin)]
         [HttpPost]
-        public async Task<IActionResult> CreateBook([FromBody] CreateBookDto dto)
+        public async Task<IActionResult> CreateBook(
+            [FromBody] CreateBookDto dto)
         {
-            try
-            {
-                var book = await _bookService.CreateBookAsync(dto);
+            var book = await _bookService.CreateBookAsync(dto);
 
-                return CreatedAtAction(
-                    nameof(GetBookById),
-                    new { id = book.Id },
-                    book);
-            }
-            catch(InvalidOperationException ex)
-            {
-                return Conflict(new
-                {
-                    message = ex.Message
-                });
-            }
+            return CreatedAtAction(
+                nameof(GetBookById),
+                new { id = book.Id },
+                book);
         }
 
         // PUT: api/books/{id}
         [Authorize(Roles = UserRoles.Admin)]
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateBook(int id, [FromBody] UpdateBookDto dto)
+        public async Task<IActionResult> UpdateBook(
+            int id,
+            [FromBody] UpdateBookDto dto)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid book ID."
+                    Message = "Invalid book ID.",
+                    StatusCode = 400
                 });
             }
 
-            try
-            {
-                var book = await _bookService.UpdateBookAsync(id, dto);
+            var book = await _bookService.UpdateBookAsync(id, dto);
 
-                if(book == null)
-                {
-                    return NotFound(new
-                    {
-                        message = "Book not found."
-                    });
-                }
-
-                return Ok(book);
-            }
-            catch(InvalidOperationException ex)
+            if (book == null)
             {
-                return Conflict(new
+                return NotFound(new ApiErrorResponseDto
                 {
-                    message = ex.Message
+                    Message = "Book not found.",
+                    StatusCode = 404
                 });
             }
+
+            return Ok(book);
         }
 
         // DELETE: api/books/{id}
@@ -119,38 +106,30 @@ namespace LibraryManagementSystem.API.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteBook(int id)
         {
-            if(id <= 0)
+            if (id <= 0)
             {
-                return BadRequest(new
+                return BadRequest(new ApiErrorResponseDto
                 {
-                    message = "Invalid book ID."
+                    Message = "Invalid book ID.",
+                    StatusCode = 400
                 });
             }
 
-            try
+            bool deleted = await _bookService.DeleteBookAsync(id);
+
+            if (!deleted)
             {
-                bool deleted = await _bookService.DeleteBookAsync(id);
-
-                if(!deleted)
+                return NotFound(new ApiErrorResponseDto
                 {
-                    return NotFound(new
-                    {
-                        message = "Book not found."
-                    });
-                }
-
-                return Ok(new
-                {
-                    message = "Book deleted successfully."
+                    Message = "Book not found.",
+                    StatusCode = 404
                 });
             }
-            catch(InvalidOperationException ex)
+
+            return Ok(new
             {
-                return Conflict(new
-                {
-                    message = ex.Message
-                });
-            }
+                message = "Book deleted successfully."
+            });
         }
     }
 }

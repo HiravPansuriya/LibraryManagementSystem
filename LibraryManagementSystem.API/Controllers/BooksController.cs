@@ -15,11 +15,14 @@ namespace LibraryManagementSystem.API.Controllers
             _bookService = bookService;
         }
 
-        // GET: api/books
+        // GET : api/books
+        // GET : api/books?searchTerm=clean
+        // GET : api/books?category=Programming
+        // GET : api/books?availability=Available
         [HttpGet]
-        public async Task<IActionResult> GetAllBooks()
+        public async Task<IActionResult> GetAllBooks([FromQuery] BookSearchDto filter)
         {
-            var books = await _bookService.GetAllBooksAsync();
+            var books = await _bookService.SearchBooksAsync(filter);
 
             return Ok(books);
         }

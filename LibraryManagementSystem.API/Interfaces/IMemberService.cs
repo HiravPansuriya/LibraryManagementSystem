@@ -13,5 +13,7 @@ namespace LibraryManagementSystem.API.Interfaces
         Task<MemberResponseDto?> UpdateMemberAsync(int id, UpdateMemberDto dto);
 
         Task<bool> SetMemberStatusAsync(int id, bool isActive);
+
+        Task<List<MemberResponseDto>> SearchMembersAsync(MemberSearchDto filter);
     }
 }

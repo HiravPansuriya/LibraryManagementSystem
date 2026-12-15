@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.API.DTOs.Members;
 using LibraryManagementSystem.API.Interfaces;
+using LibraryManagementSystem.API.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementSystem.API.Controllers
@@ -15,11 +16,14 @@ namespace LibraryManagementSystem.API.Controllers
             _memberService = memberService;
         }
 
-        // GET: api/members
+        // GET : api/members
+        // GET : api/members?searchTerm=rahul
+        // GET : api/members? isActive = true
+        // GET : api/members? membershipFrom = 2026 - 12 - 01
         [HttpGet]
-        public async Task<IActionResult> GetAllMembers()
+        public async Task<IActionResult> GetAllMembers([FromQuery] MemberSearchDto filter)
         {
-            var members = await _memberService.GetAllMembersAsync();
+            var members = await _memberService.SearchMembersAsync(filter);
 
             return Ok(members);
         }

@@ -129,6 +129,56 @@ namespace LibraryManagementSystem.API.Services
             return true;
         }
 
+        public async Task<List<MemberResponseDto>> SearchMembersAsync(MemberSearchDto filter)
+        {
+            var query = _context.Members.AsNoTracking();
+
+            // Search: Full Name and Email
+            if(!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var term = filter.SearchTerm.Trim();
+
+                query = query.Where(m => m.FullName.Contains(term) || m.Email.Contains(term));
+            }
+
+            // Filter: Active / Inactive
+            if(filter.IsActive.HasValue)
+            {
+                query = query.Where(m => m.IsActive == filter.IsActive.Value);
+            }
+
+            // Filter: Membership From Date
+            if(filter.MembershipFrom.HasValue)
+            {
+                var fromDate = filter.MembershipFrom.Value.Date;
+
+                query = query.Where(m => m.MembershipDate >= fromDate);
+            }
+
+            // Filter: Membership To Date
+            if(filter.MembershipTo.HasValue)
+            {
+                var toDate = filter.MembershipTo.Value.Date.AddDays(1);
+
+                query = query.Where(m => m.MembershipDate < toDate);
+            }
+
+            return await query
+                .OrderBy(m => m.FullName)
+                .Select(m => new MemberResponseDto
+                {
+                    Id = m.Id,
+                    FullName = m.FullName,
+                    Email = m.Email,
+                    PhoneNumber = m.PhoneNumber,
+                    Address = m.Address,
+                    MembershipDate = m.MembershipDate,
+                    IsActive = m.IsActive
+                })
+                .ToListAsync();
+        }
+
+
         // Entity to DTO Mapping
         private static MemberResponseDto MapToResponse(Member member)
         {

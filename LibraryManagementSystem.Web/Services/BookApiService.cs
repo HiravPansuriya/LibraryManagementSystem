@@ -13,9 +13,33 @@ namespace LibraryManagementSystem.Web.Services
         }
 
         // GET: All Books
-        public async Task<List<BookDto>> GetBooksAsync()
+        public async Task<List<BookDto>> GetBooksAsync(string? searchTerm = null, string? category = null, string? availability = null)
         {
-            return await _httpClient.GetFromJsonAsync<List<BookDto>>("api/books") ?? new List<BookDto>();
+            var parameters = new List<string>();
+
+            if(!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                parameters.Add($"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
+            }
+
+            if(!string.IsNullOrWhiteSpace(category))
+            {
+                parameters.Add($"category={Uri.EscapeDataString(category)}");
+            }
+
+            if(!string.IsNullOrWhiteSpace(availability))
+            {
+                parameters.Add($"availability={Uri.EscapeDataString(availability)}");
+            }
+
+            var url = "api/books";
+
+            if(parameters.Count > 0)
+            {
+                url += "?" + string.Join("&", parameters);
+            }
+
+            return await _httpClient.GetFromJsonAsync<List<BookDto>>(url) ?? new List<BookDto>();
         }
 
         // GET: Book By ID

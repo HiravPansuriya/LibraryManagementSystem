@@ -240,5 +240,99 @@ namespace LibraryManagementSystem.API.Services
                 throw;
             }
         }
+
+        public async Task<List<BookIssueResponseDto>> SearchIssuesAsync(BookIssueSearchDto filter)
+        {
+            var query = _context.BookIssues.AsNoTracking();
+
+            // Search: Book Title, ISBN, Member Name, Email
+            if(!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var term = filter.SearchTerm.Trim();
+
+                query = query.Where(i =>
+                    i.Book.Title.Contains(term) ||
+                    i.Book.ISBN.Contains(term) ||
+                    i.Member.FullName.Contains(term) ||
+                    i.Member.Email.Contains(term));
+            }
+
+            // Filter: Issue Status
+            if(filter.Status.HasValue)
+            {
+                query = query.Where(i => i.Status == filter.Status.Value);
+            }
+
+            // Filter: Overdue / Not Overdue
+            var now = DateTime.UtcNow;
+
+            if(filter.IsOverdue == true)
+            {
+                query = query.Where(i =>
+                    i.Status == BookIssueStatus.Issued &&
+                    i.DueDateUtc < now);
+            }
+            else if(filter.IsOverdue == false)
+            {
+                query = query.Where(i =>
+                    i.Status != BookIssueStatus.Issued ||
+                    i.DueDateUtc >= now);
+            }
+
+            // Filter: Issue Date From
+            if(filter.IssueFrom.HasValue)
+            {
+                var fromDate = filter.IssueFrom.Value.Date;
+
+                query = query.Where(i => i.IssuedAtUtc >= fromDate);
+            }
+
+            // Filter: Issue Date To
+            if(filter.IssueTo.HasValue)
+            {
+                var toDate = filter.IssueTo.Value.Date.AddDays(1);
+
+                query = query.Where(i => i.IssuedAtUtc < toDate);
+            }
+
+            // Filter: Due Date From
+            if(filter.DueFrom.HasValue)
+            {
+                var fromDate = filter.DueFrom.Value.Date;
+
+                query = query.Where(i => i.DueDateUtc >= fromDate);
+            }
+
+            // Filter: Due Date To
+            if(filter.DueTo.HasValue)
+            {
+                var toDate = filter.DueTo.Value.Date.AddDays(1);
+
+                query = query.Where(i => i.DueDateUtc < toDate);
+            }
+
+            return await query
+                .OrderByDescending(i => i.IssuedAtUtc)
+                .Select(i => new BookIssueResponseDto
+                {
+                    Id = i.Id,
+
+                    BookId = i.BookId,
+                    BookTitle = i.Book.Title,
+                    ISBN = i.Book.ISBN,
+
+                    MemberId = i.MemberId,
+                    MemberName = i.Member.FullName,
+                    MemberEmail = i.Member.Email,
+
+                    IssuedAtUtc = i.IssuedAtUtc,
+                    DueDateUtc = i.DueDateUtc,
+                    ReturnedAtUtc = i.ReturnedAtUtc,
+
+                    Status = i.Status.ToString()
+                })
+                .ToListAsync();
+        }
+
     }
 }

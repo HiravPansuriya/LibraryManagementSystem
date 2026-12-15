@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.API.DTOs.BookIssues;
 using LibraryManagementSystem.API.Interfaces;
+using LibraryManagementSystem.API.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementSystem.API.Controllers
@@ -15,11 +16,14 @@ namespace LibraryManagementSystem.API.Controllers
             _bookIssueService = bookIssueService;
         }
 
-        // GET: api/bookissues
+        // GET : api/bookissues
+        // GET : api/bookissues? searchTerm = rahul
+        // GET : api/bookissues? status = Issued
+        // GET : api/bookissues? isOverdue = true
         [HttpGet]
-        public async Task<IActionResult> GetAllIssues()
+        public async Task<IActionResult> GetAllIssues([FromQuery] BookIssueSearchDto filter)
         {
-            var issues = await _bookIssueService.GetAllIssuesAsync();
+            var issues = await _bookIssueService.SearchIssuesAsync(filter);
 
             return Ok(issues);
         }

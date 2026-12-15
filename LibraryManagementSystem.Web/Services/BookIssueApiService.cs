@@ -13,9 +13,55 @@ namespace LibraryManagementSystem.Web.Services
         }
 
         // GET: All Issues
-        public async Task<List<BookIssueDto>> GetIssuesAsync()
+        public async Task<List<BookIssueDto>> GetIssuesAsync(
+            string? searchTerm = null, string? status = null, bool? isOverdue = null,
+            DateTime? issueFrom = null, DateTime? issueTo = null, DateTime? dueFrom = null, DateTime? dueTo = null)
         {
-            return await _httpClient.GetFromJsonAsync<List<BookIssueDto>>("api/bookissues") ?? new List<BookIssueDto>();
+            var parameters = new List<string>();
+
+            if(!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                parameters.Add($"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
+            }
+
+            if(!string.IsNullOrWhiteSpace(status))
+            {
+                parameters.Add($"status={Uri.EscapeDataString(status)}");
+            }
+
+            if(isOverdue.HasValue)
+            {
+                parameters.Add($"isOverdue={isOverdue.Value.ToString().ToLowerInvariant()}");
+            }
+
+            if(issueFrom.HasValue)
+            {
+                parameters.Add($"issueFrom={issueFrom.Value:yyyy-MM-dd}");
+            }
+
+            if(issueTo.HasValue)
+            {
+                parameters.Add($"issueTo={issueTo.Value:yyyy-MM-dd}");
+            }
+
+            if(dueFrom.HasValue)
+            {
+                parameters.Add($"dueFrom={dueFrom.Value:yyyy-MM-dd}");
+            }
+
+            if(dueTo.HasValue)
+            {
+                parameters.Add($"dueTo={dueTo.Value:yyyy-MM-dd}");
+            }
+
+            var url = "api/bookissues";
+
+            if(parameters.Count > 0)
+            {
+                url += "?" + string.Join("&", parameters);
+            }
+
+            return await _httpClient.GetFromJsonAsync<List<BookIssueDto>>(url) ?? new List<BookIssueDto>();
         }
 
         // GET: Issue By ID

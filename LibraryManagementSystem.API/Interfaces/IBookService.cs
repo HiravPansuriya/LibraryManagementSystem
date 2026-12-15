@@ -13,5 +13,7 @@ namespace LibraryManagementSystem.API.Interfaces
         Task<BookResponseDto?> UpdateBookAsync(int id, UpdateBookDto dto);
 
         Task<bool> DeleteBookAsync(int id);
+
+        Task<List<BookResponseDto>> SearchBooksAsync(BookSearchDto filter);
     }
 }

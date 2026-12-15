@@ -200,6 +200,141 @@
         </div>
     }
 
+    
+    <!-- BOOK ISSUE SEARCH AND FILTERS -->
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="mb-3">
+                Search and Filter Book Issues
+            </h5>
+
+            <div class="row g-3">
+
+                <!-- Search -->
+                <div class="col-md-4">
+
+                    <label class="form-label">
+                        Search Issues
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           placeholder="Book title, ISBN, member or email..."
+                           @bind="issueSearchTerm"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Issue Status
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedIssueStatus">
+
+                        <option value="">All</option>
+                        <option value="Issued">Issued</option>
+                        <option value="Returned">Returned</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Overdue -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Overdue
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedOverdue">
+
+                        <option value="">All</option>
+                        <option value="Overdue">Overdue</option>
+                        <option value="NotOverdue">Not Overdue</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Issue From -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Issue From
+                    </label>
+
+                    <InputDate class="form-control"
+                               @bind-Value="issueFrom" />
+
+                </div>
+
+                <!-- Issue To -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Issue To
+                    </label>
+
+                    <InputDate class="form-control"
+                               @bind-Value="issueTo" />
+
+                </div>
+
+                <!-- Due From -->
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Due Date From
+                    </label>
+
+                    <InputDate class="form-control"
+                               @bind-Value="dueFrom" />
+
+                </div>
+
+                <!-- Due To -->
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Due Date To
+                    </label>
+
+                    <InputDate class="form-control"
+                               @bind-Value="dueTo" />
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-6 d-flex align-items-end">
+
+                    <button class="btn btn-primary me-2"
+                            @onclick="ApplyIssueFilters">
+
+                        Search
+
+                    </button>
+
+                    <button class="btn btn-secondary"
+                            @onclick="ClearIssueFilters">
+
+                        Clear Filters
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
 
     <div class="card shadow-sm">
 
@@ -380,6 +515,19 @@
 
     private string errorMessage = string.Empty;
 
+    private string issueSearchTerm = string.Empty;
+
+    private string selectedIssueStatus = string.Empty;
+
+    private string selectedOverdue = string.Empty;
+
+    private DateTime? issueFrom;
+
+    private DateTime? issueTo;
+
+    private DateTime? dueFrom;
+
+    private DateTime? dueTo;
 
     // Initialize Page
     protected override async Task OnInitializedAsync()
@@ -395,7 +543,7 @@
 
         try
         {
-            issues = (await BookIssueApiService.GetIssuesAsync()).OrderBy(i => i.Id).ToList();
+            await ApplyIssueFilters();
 
             books = (await BookApiService.GetBooksAsync()).OrderBy(b => b.Id).ToList();
 
@@ -583,4 +731,45 @@
         pendingReturnIssueId = null;
     }
 
+
+    // Apply Issue Filters
+    private async Task ApplyIssueFilters()
+    {
+        bool? isOverdue = selectedOverdue switch
+        {
+            "Overdue" => true,
+            "NotOverdue" => false,
+            _ => null
+        };
+
+        issues = (await BookIssueApiService.GetIssuesAsync(
+            issueSearchTerm,
+            selectedIssueStatus,
+            isOverdue,
+            issueFrom,
+            issueTo,
+            dueFrom,
+            dueTo)).OrderBy(issue => issue.Id).ToList();
+    }
+
+
+    // Clear Issue Filters
+    private async Task ClearIssueFilters()
+    {
+        issueSearchTerm = string.Empty;
+
+        selectedIssueStatus = string.Empty;
+
+        selectedOverdue = string.Empty;
+
+        issueFrom = null;
+
+        issueTo = null;
+
+        dueFrom = null;
+
+        dueTo = null;
+
+        await ApplyIssueFilters();
+    }
 }

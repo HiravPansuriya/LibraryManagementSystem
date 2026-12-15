@@ -11,5 +11,7 @@ namespace LibraryManagementSystem.API.Interfaces
         Task<BookIssueResponseDto> IssueBookAsync(CreateBookIssueDto dto);
 
         Task<BookIssueResponseDto> ReturnBookAsync(int issueId);
+
+        Task<List<BookIssueResponseDto>> SearchIssuesAsync(BookIssueSearchDto filter);
     }
 }

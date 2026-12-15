@@ -1,4 +1,5 @@
-﻿@page "/books"
+﻿@using System.Linq
+@page "/books"
 
 @using LibraryManagementSystem.Web.Models.Books
 @using LibraryManagementSystem.Web.Services
@@ -167,6 +168,97 @@
         </div>
     }
 
+    
+    <!-- BOOK SEARCH AND FILTERS -->
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="mb-3">Search and Filter Books</h5>
+
+            <div class="row g-3">
+
+                <!-- Search -->
+                <div class="col-md-5">
+
+                    <label class="form-label">
+                        Search Books
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           placeholder="Search by title, author, ISBN or category..."
+                           @bind="bookSearchTerm"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <!-- Category -->
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Category
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedCategory">
+
+                        <option value="">All Categories</option>
+
+                        @foreach (var category in bookCategories)
+                        {
+                            <option value="@category">
+                                @category
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <!-- Availability -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Availability
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedAvailability">
+
+                        <option value="">All</option>
+                        <option value="Available">Available</option>
+                        <option value="Unavailable">Unavailable</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-2 d-flex align-items-end">
+
+                    <button class="btn btn-primary me-2"
+                            @onclick="ApplyBookFilters">
+
+                        Search
+
+                    </button>
+
+                    <button class="btn btn-secondary"
+                            @onclick="ClearBookFilters">
+
+                        Clear
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
     <div class="card shadow-sm">
 
         <div class="card-header">
@@ -318,13 +410,21 @@
 
     private string errorMessage = string.Empty;
 
+    private string bookSearchTerm = string.Empty;
+
+    private string selectedCategory = string.Empty;
+
+    private string selectedAvailability = string.Empty;
+
+    private List<string> bookCategories = new();
+
 
     // Load Books
     protected override async Task OnInitializedAsync()
     {
-        await LoadBooks();
+        await LoadBookCategories();
+        await ApplyBookFilters();
     }
-
 
     private async Task LoadBooks()
     {
@@ -332,7 +432,12 @@
 
         try
         {
-            books = (await BookApiService.GetBooksAsync()).OrderBy(book => book.Id).ToList();
+            books = (await BookApiService.GetBooksAsync(
+            bookSearchTerm,
+            selectedCategory,
+            selectedAvailability))
+            .OrderBy(book => book.Id)
+            .ToList();
 
             errorMessage = string.Empty;
         }
@@ -346,7 +451,6 @@
         }
     }
 
-
     // Start Create
     private void StartCreate()
     {
@@ -359,7 +463,6 @@
         successMessage = string.Empty;
         errorMessage = string.Empty;
     }
-
 
     // Start Edit
     private void StartEdit(BookDto book)
@@ -381,7 +484,6 @@
         successMessage = string.Empty;
         errorMessage = string.Empty;
     }
-
 
     // Save Book
     private async Task SaveBook()
@@ -440,7 +542,6 @@
         }
     }
 
-
     // Cancel Form
     private void CancelForm()
     {
@@ -453,7 +554,6 @@
         errorMessage = string.Empty;
     }
 
-
     // Start Delete
     private void StartDelete(int id)
     {
@@ -462,7 +562,6 @@
         errorMessage = string.Empty;
         successMessage = string.Empty;
     }
-
 
     // Confirm Delete
     private async Task ConfirmDelete()
@@ -504,11 +603,40 @@
         }
     }
 
-
     // Cancel Delete
     private void CancelDelete()
     {
         pendingDeleteId = null;
     }
 
+    // Load Categories
+    private async Task LoadBookCategories()
+    {
+        var allBooks = await BookApiService.GetBooksAsync();
+
+        bookCategories = allBooks
+            .Select(b => b.Category)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+    }
+
+    // Apply Filters
+    private async Task ApplyBookFilters()
+    {
+        await LoadBooks();
+    }
+
+    // Clear Filters
+    private async Task ClearBookFilters()
+    {
+        bookSearchTerm = string.Empty;
+
+        selectedCategory = string.Empty;
+
+        selectedAvailability = string.Empty;
+
+        await ApplyBookFilters();
+    }
 }

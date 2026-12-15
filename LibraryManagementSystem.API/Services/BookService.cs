@@ -159,6 +159,58 @@ namespace LibraryManagementSystem.API.Services
             return true;
         }
 
+        public async Task<List<BookResponseDto>> SearchBooksAsync(BookSearchDto filter)
+        {
+            var query = _context.Books.AsNoTracking();
+
+            // Search: Title, Author, ISBN, Category
+            if(!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var term = filter.SearchTerm.Trim();
+
+                query = query.Where(b =>
+                    b.Title.Contains(term) ||
+                    b.Author.Contains(term) ||
+                    b.ISBN.Contains(term) ||
+                    b.Category.Contains(term));
+            }
+
+            // Filter: Category
+            if(!string.IsNullOrWhiteSpace(filter.Category))
+            {
+                var category = filter.Category.Trim();
+
+                query = query.Where(b =>
+                    b.Category == category);
+            }
+
+            // Filter: Availability
+            if(string.Equals(filter.Availability, "Available", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(b => b.AvailableCopies > 0);
+            }
+            else if(string.Equals(filter.Availability, "Unavailable", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(b => b.AvailableCopies <= 0);
+            }
+
+            return await query
+                .OrderBy(b => b.Title)
+                .Select(b => new BookResponseDto
+                {
+                    Id = b.Id,
+                    Title = b.Title,
+                    Author = b.Author,
+                    ISBN = b.ISBN,
+                    Category = b.Category,
+                    Description = b.Description,
+                    TotalCopies = b.TotalCopies,
+                    AvailableCopies = b.AvailableCopies,
+                    CreatedAtUtc = b.CreatedAtUtc
+                })
+                .ToListAsync();
+        }
+
         // Entity to DTO Mapping
         private static BookResponseDto MapToResponse(Book book)
         {

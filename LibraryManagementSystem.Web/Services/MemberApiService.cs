@@ -14,9 +14,38 @@ namespace LibraryManagementSystem.Web.Services
         }
 
         // GET: All Members
-        public async Task<List<MemberDto>> GetMembersAsync()
+        public async Task<List<MemberDto>> GetMembersAsync(string? searchTerm = null, bool? isActive = null, DateTime? membershipFrom = null, DateTime? membershipTo = null)
         {
-            return await _httpClient.GetFromJsonAsync<List<MemberDto>>("api/members") ?? new List<MemberDto>();
+            var parameters = new List<string>();
+
+            if(!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                parameters.Add($"searchTerm={Uri.EscapeDataString(searchTerm.Trim())}");
+            }
+
+            if(isActive.HasValue)
+            {
+                parameters.Add($"isActive={isActive.Value.ToString().ToLowerInvariant()}");
+            }
+
+            if(membershipFrom.HasValue)
+            {
+                parameters.Add($"membershipFrom={membershipFrom.Value:yyyy-MM-dd}");
+            }
+
+            if(membershipTo.HasValue)
+            {
+                parameters.Add($"membershipTo={membershipTo.Value:yyyy-MM-dd}");
+            }
+
+            var url = "api/members";
+
+            if(parameters.Count > 0)
+            {
+                url += "?" + string.Join("&", parameters);
+            }
+
+            return await _httpClient.GetFromJsonAsync<List<MemberDto>>(url) ?? new List<MemberDto>();
         }
 
         // GET: Member By ID

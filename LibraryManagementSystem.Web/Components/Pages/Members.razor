@@ -2,6 +2,7 @@
 
 @using LibraryManagementSystem.Web.Models.Members
 @using LibraryManagementSystem.Web.Services
+@using Microsoft.AspNetCore.Components.Forms
 
 @inject MemberApiService MemberApiService
 
@@ -148,6 +149,97 @@
 
         </div>
     }
+
+    
+    <!-- MEMBER SEARCH AND FILTERS -->
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="mb-3">Search and Filter Members</h5>
+
+            <div class="row g-3">
+
+                <!-- Search -->
+                <div class="col-md-4">
+
+                    <label class="form-label">
+                        Search Members
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           placeholder="Search by name or email..."
+                           @bind="memberSearchTerm"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Membership Status
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedMemberStatus">
+
+                        <option value="">All</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+
+                    </select>
+
+                </div>
+
+                <!-- From Date -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Membership From
+                    </label>
+
+                    <InputDate class="form-control"
+                               @bind-Value="membershipFrom" />
+
+                </div>
+
+                <!-- To Date -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Membership To
+                    </label>
+
+                    <InputDate class="form-control"
+                               @bind-Value="membershipTo" />
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-2 d-flex align-items-end">
+
+                    <button class="btn btn-primary me-2"
+                            @onclick="ApplyMemberFilters">
+
+                        Search
+
+                    </button>
+
+                    <button class="btn btn-secondary"
+                            @onclick="ClearMemberFilters">
+
+                        Clear
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
 
     <div class="card shadow-sm">
 
@@ -325,6 +417,14 @@
 
     private string errorMessage = string.Empty;
 
+    private string memberSearchTerm = string.Empty;
+
+    private string selectedMemberStatus = string.Empty;
+
+    private DateTime? membershipFrom;
+
+    private DateTime? membershipTo;
+
 
     // Load Members
     protected override async Task OnInitializedAsync()
@@ -339,7 +439,20 @@
 
         try
         {
-            members = (await MemberApiService.GetMembersAsync()).OrderBy(member => member.Id).ToList();
+            bool? isActive = selectedMemberStatus switch
+            {
+                "Active" => true,
+                "Inactive" => false,
+                _ => null
+            };
+
+            members = (await MemberApiService.GetMembersAsync(
+                memberSearchTerm,
+                isActive,
+                membershipFrom,
+                membershipTo))
+                .OrderBy(member => member.Id)
+                .ToList();
 
             errorMessage = string.Empty;
         }
@@ -525,6 +638,28 @@
     private void CancelStatusChange()
     {
         pendingMemberId = null;
+    }
+
+
+    // Apply Member Filters
+    private async Task ApplyMemberFilters()
+    {
+        await LoadMembers();
+    }
+
+
+    // Clear Member Filters
+    private async Task ClearMemberFilters()
+    {
+        memberSearchTerm = string.Empty;
+
+        selectedMemberStatus = string.Empty;
+
+        membershipFrom = null;
+
+        membershipTo = null;
+
+        await ApplyMemberFilters();
     }
 
 }

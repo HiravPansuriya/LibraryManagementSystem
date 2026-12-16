@@ -40,6 +40,30 @@
             <i class="bi bi-check-circle-fill"></i>
             <span>@successMessage</span>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@books.Count total books)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
     @if (!string.IsNullOrEmpty(errorMessage))
@@ -48,6 +72,30 @@
             <i class="bi bi-exclamation-triangle-fill"></i>
             <span>@errorMessage</span>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@books.Count total books)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
     @if (isFormVisible)
@@ -182,6 +230,30 @@
             </div>
 
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@books.Count total books)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
     <!-- BOOK SEARCH AND FILTERS -->
@@ -199,7 +271,7 @@
             <div class="row g-3">
 
                 <!-- Search -->
-                <div class="col-md-5">
+                <div class="col-md-4">
 
                     <label class="form-label">
                         Search Books
@@ -214,7 +286,7 @@
                 </div>
 
                 <!-- Category -->
-                <div class="col-md-3">
+                <div class="col-md-2">
 
                     <label class="form-label">
                         Category
@@ -254,6 +326,25 @@
 
                 </div>
 
+                <!-- Sort By -->
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Sort By
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedSortBy">
+
+                        <option value="title">Title (A-Z)</option>
+                        <option value="author">Author (A-Z)</option>
+                        <option value="newest">Newest Added</option>
+                        <option value="available">Most Available</option>
+
+                    </select>
+
+                </div>
+
                 <!-- Buttons -->
                 <div class="col-md-2 d-flex align-items-end gap-2">
 
@@ -282,6 +373,30 @@
             <div class="spinner-border text-success"></div>
             <p class="text-muted mt-2 mb-0">Loading books...</p>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@books.Count total books)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
     else if (books.Count == 0)
     {
@@ -294,12 +409,36 @@
                 Try adjusting your search filters or add your first book to the catalog.
             </p>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@books.Count total books)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
     else
     {
         <div class="row g-4">
 
-            @foreach (var book in books)
+            @foreach (var book in PagedBooks)
             {
                 <div class="col-12 col-md-6 col-xl-4">
                     <div class="lms-item-card h-100">
@@ -378,6 +517,30 @@
             }
 
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@books.Count total books)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
 </div>
@@ -440,6 +603,16 @@
 
     private string selectedAvailability = string.Empty;
 
+    private string selectedSortBy = "title";
+
+    private int currentPage = 1;
+
+    private const int PageSize = 6;
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(books.Count / (double)PageSize));
+
+    private IEnumerable<BookDto> PagedBooks => books.Skip((currentPage - 1) * PageSize).Take(PageSize);
+
     private List<string> bookCategories = new();
 
 
@@ -456,12 +629,14 @@
 
         try
         {
-            books = (await BookApiService.GetBooksAsync(
-            bookSearchTerm,
-            selectedCategory,
-            selectedAvailability))
-            .OrderBy(book => book.Id)
-            .ToList();
+            books = await BookApiService.GetBooksAsync(
+                bookSearchTerm,
+                selectedCategory,
+                selectedAvailability,
+                selectedSortBy);
+
+            if (currentPage > TotalPages)
+                currentPage = 1;
 
             errorMessage = string.Empty;
         }
@@ -643,6 +818,7 @@
     // Apply Filters
     private async Task ApplyBookFilters()
     {
+        currentPage = 1;
         await LoadBooks();
     }
 
@@ -655,6 +831,14 @@
 
         selectedAvailability = string.Empty;
 
+        selectedSortBy = "title";
+
         await ApplyBookFilters();
+    }
+
+    private void GoToPage(int page)
+    {
+        if (page >= 1 && page <= TotalPages)
+            currentPage = page;
     }
 }

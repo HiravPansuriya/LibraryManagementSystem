@@ -20,7 +20,8 @@ namespace LibraryManagementSystem.Web.Services
             DateTime? issueFrom = null,
             DateTime? issueTo = null,
             DateTime? dueFrom = null,
-            DateTime? dueTo = null)
+            DateTime? dueTo = null,
+            string? sortBy = null)
         {
             var parameters = new List<string>();
 
@@ -64,6 +65,12 @@ namespace LibraryManagementSystem.Web.Services
             {
                 parameters.Add(
                     $"dueTo={dueTo.Value:yyyy-MM-dd}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(sortBy))
+            {
+                parameters.Add(
+                    $"sortBy={Uri.EscapeDataString(sortBy)}");
             }
 
             var url = "api/bookissues";

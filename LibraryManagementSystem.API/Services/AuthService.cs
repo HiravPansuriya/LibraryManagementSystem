@@ -32,10 +32,12 @@ namespace LibraryManagementSystem.API.Services
             _jwtSettings = jwtOptions.Value;
         }
 
-        // REGISTER USER
+        // REGISTER USER (and auto-link/create Member record)
         public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto dto)
         {
             var normalizedEmail = dto.Email.Trim().ToUpperInvariant();
+            var memberEmail = dto.Email.Trim().ToLowerInvariant();
+            var fullName = dto.FullName.Trim();
 
             var existingUser = await _context.Users
                 .AnyAsync(u => u.NormalizedEmail == normalizedEmail);
@@ -46,28 +48,67 @@ namespace LibraryManagementSystem.API.Services
                     "An account with this email already exists.");
             }
 
-            var user = new ApplicationUser
+            var useTransaction = _context.Database.IsRelational();
+            await using var transaction = useTransaction
+                ? await _context.Database.BeginTransactionAsync()
+                : null;
+
+            try
             {
-                FullName = dto.FullName.Trim(),
-                Email = dto.Email.Trim(),
-                NormalizedEmail = normalizedEmail,
-                Role = UserRoles.Member,
-                IsActive = true,
-                CreatedAtUtc = DateTime.UtcNow
-            };
+                var user = new ApplicationUser
+                {
+                    FullName = fullName,
+                    Email = dto.Email.Trim(),
+                    NormalizedEmail = normalizedEmail,
+                    Role = UserRoles.Member,
+                    IsActive = true,
+                    CreatedAtUtc = DateTime.UtcNow
+                };
 
-            user.PasswordHash = _passwordHasher.HashPassword(
-                user,
-                dto.Password);
+                user.PasswordHash = _passwordHasher.HashPassword(
+                    user,
+                    dto.Password);
 
-            _context.Users.Add(user);
+                _context.Users.Add(user);
 
-            await _context.SaveChangesAsync();
+                // Ensure a matching library Member record exists for this email.
+                var existingMember = await _context.Members
+                    .FirstOrDefaultAsync(m => m.Email.ToLower() == memberEmail);
 
-            return GenerateAuthResponse(user);
+                if (existingMember == null)
+                {
+                    var member = new Member
+                    {
+                        FullName = fullName,
+                        Email = memberEmail,
+                        MembershipDate = DateTime.UtcNow,
+                        IsActive = true
+                    };
+
+                    _context.Members.Add(member);
+                }
+
+                await _context.SaveChangesAsync();
+
+                if (transaction != null)
+                {
+                    await transaction.CommitAsync();
+                }
+
+                return GenerateAuthResponse(user);
+            }
+            catch
+            {
+                if (transaction != null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                throw;
+            }
         }
 
-        //LOGIN USER
+        // LOGIN USER
         public async Task<AuthResponseDto> LoginAsync(LoginRequestDto dto)
         {
             var normalizedEmail = dto.Email.Trim().ToUpperInvariant();
@@ -106,7 +147,107 @@ namespace LibraryManagementSystem.API.Services
             return GenerateAuthResponse(user);
         }
 
-        // JWT Generation 
+        // GET USER PROFILE
+        public async Task<UserProfileDto?> GetProfileAsync(int userId)
+        {
+            var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+                return null;
+
+            var lowerEmail = user.Email.Trim().ToLowerInvariant();
+
+            var member = await _context.Members
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Email.ToLower() == lowerEmail);
+
+            return new UserProfileDto
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email,
+                Role = user.Role,
+                PhoneNumber = member?.PhoneNumber,
+                Address = member?.Address,
+                MembershipDate = member?.MembershipDate,
+                IsActive = user.IsActive
+            };
+        }
+
+        // UPDATE USER PROFILE
+        public async Task<UserProfileDto?> UpdateProfileAsync(int userId, UpdateProfileDto dto)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+                return null;
+
+            var trimmedName = dto.FullName.Trim();
+            user.FullName = trimmedName;
+
+            var lowerEmail = user.Email.Trim().ToLowerInvariant();
+            var member = await _context.Members
+                .FirstOrDefaultAsync(m => m.Email.ToLower() == lowerEmail);
+
+            if (member != null)
+            {
+                member.FullName = trimmedName;
+                member.PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber)
+                    ? null
+                    : dto.PhoneNumber.Trim();
+                member.Address = string.IsNullOrWhiteSpace(dto.Address)
+                    ? null
+                    : dto.Address.Trim();
+            }
+
+            await _context.SaveChangesAsync();
+
+            return new UserProfileDto
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email,
+                Role = user.Role,
+                PhoneNumber = member?.PhoneNumber,
+                Address = member?.Address,
+                MembershipDate = member?.MembershipDate,
+                IsActive = user.IsActive
+            };
+        }
+
+        // CHANGE PASSWORD
+        public async Task ChangePasswordAsync(int userId, ChangePasswordDto dto)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null || !user.IsActive)
+            {
+                throw new KeyNotFoundException("User account not found.");
+            }
+
+            var verifyResult = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                dto.CurrentPassword);
+
+            if (verifyResult == PasswordVerificationResult.Failed)
+            {
+                throw new ArgumentException(
+                    "Current password is incorrect.");
+            }
+
+            user.PasswordHash = _passwordHasher.HashPassword(
+                user,
+                dto.NewPassword);
+
+            await _context.SaveChangesAsync();
+        }
+
+        // JWT Generation
         private AuthResponseDto GenerateAuthResponse(ApplicationUser user)
         {
             var key = new SymmetricSecurityKey(

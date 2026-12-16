@@ -15,7 +15,8 @@ namespace LibraryManagementSystem.Web.Services
         public async Task<List<BookDto>> GetBooksAsync(
             string? searchTerm = null,
             string? category = null,
-            string? availability = null)
+            string? availability = null,
+            string? sortBy = null)
         {
             var parameters = new List<string>();
 
@@ -35,6 +36,12 @@ namespace LibraryManagementSystem.Web.Services
             {
                 parameters.Add(
                     $"availability={Uri.EscapeDataString(availability)}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(sortBy))
+            {
+                parameters.Add(
+                    $"sortBy={Uri.EscapeDataString(sortBy)}");
             }
 
             var url = "api/books";

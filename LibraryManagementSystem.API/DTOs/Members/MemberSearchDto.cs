@@ -10,5 +10,8 @@
         public DateTime? MembershipFrom { get; set; }
 
         public DateTime? MembershipTo { get; set; }
+
+        // name, newest, oldest
+        public string? SortBy { get; set; }
     }
 }

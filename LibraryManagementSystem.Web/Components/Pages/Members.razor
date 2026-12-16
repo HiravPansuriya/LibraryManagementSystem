@@ -38,6 +38,30 @@
             <i class="bi bi-check-circle-fill"></i>
             <span>@successMessage</span>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@members.Count total members)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
     @if (!string.IsNullOrEmpty(errorMessage))
@@ -46,6 +70,30 @@
             <i class="bi bi-exclamation-triangle-fill"></i>
             <span>@errorMessage</span>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@members.Count total members)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
     @if (isFormVisible)
@@ -159,6 +207,30 @@
             </div>
 
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@members.Count total members)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
     <!-- MEMBER SEARCH AND FILTERS -->
@@ -176,7 +248,7 @@
             <div class="row g-3">
 
                 <!-- Search -->
-                <div class="col-md-4">
+                <div class="col-md-3">
 
                     <label class="form-label">
                         Search Members
@@ -194,7 +266,7 @@
                 <div class="col-md-2">
 
                     <label class="form-label">
-                        Membership Status
+                        Status
                     </label>
 
                     <select class="form-select"
@@ -212,7 +284,7 @@
                 <div class="col-md-2">
 
                     <label class="form-label">
-                        Membership From
+                        Joined From
                     </label>
 
                     <InputDate class="form-control"
@@ -224,11 +296,29 @@
                 <div class="col-md-2">
 
                     <label class="form-label">
-                        Membership To
+                        Joined To
                     </label>
 
                     <InputDate class="form-control"
                                @bind-Value="membershipTo" />
+
+                </div>
+
+                <!-- Sort By -->
+                <div class="col-md-1">
+
+                    <label class="form-label">
+                        Sort
+                    </label>
+
+                    <select class="form-select"
+                            @bind="selectedSortBy">
+
+                        <option value="name">Name</option>
+                        <option value="newest">Newest</option>
+                        <option value="oldest">Oldest</option>
+
+                    </select>
 
                 </div>
 
@@ -261,6 +351,30 @@
             <div class="spinner-border text-success"></div>
             <p class="text-muted mt-2 mb-0">Loading members...</p>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@members.Count total members)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
     else if (members.Count == 0)
     {
@@ -273,12 +387,36 @@
                 Try adjusting your filters or register your first library member.
             </p>
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@members.Count total members)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
     else
     {
         <div class="row g-4">
 
-            @foreach (var member in members)
+            @foreach (var member in PagedMembers)
             {
                 <div class="col-12 col-md-6 col-xl-4">
                     <div class="lms-item-card h-100 p-4">
@@ -354,6 +492,30 @@
             }
 
         </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <small class="text-muted">
+                    Showing page @currentPage of @TotalPages (@members.Count total members)
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage - 1)" disabled="@(currentPage <= 1)">Previous</button>
+                    </li>
+                    @for (var p = 1; p <= TotalPages; p++)
+                    {
+                        var pageNum = p;
+                        <li class="page-item @(currentPage == pageNum ? "active" : "")">
+                            <button class="page-link" @onclick="() => GoToPage(pageNum)">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage >= TotalPages ? "disabled" : "")">
+                        <button class="page-link" @onclick="() => GoToPage(currentPage + 1)" disabled="@(currentPage >= TotalPages)">Next</button>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 
 </div>
@@ -421,6 +583,16 @@
 
     private DateTime? membershipTo;
 
+    private string selectedSortBy = "name";
+
+    private int currentPage = 1;
+
+    private const int PageSize = 6;
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(members.Count / (double)PageSize));
+
+    private IEnumerable<MemberDto> PagedMembers => members.Skip((currentPage - 1) * PageSize).Take(PageSize);
+
 
     // Load Members
     protected override async Task OnInitializedAsync()
@@ -442,13 +614,15 @@
                 _ => null
             };
 
-            members = (await MemberApiService.GetMembersAsync(
+            members = await MemberApiService.GetMembersAsync(
                 memberSearchTerm,
                 isActive,
                 membershipFrom,
-                membershipTo))
-                .OrderBy(member => member.Id)
-                .ToList();
+                membershipTo,
+                selectedSortBy);
+
+            if (currentPage > TotalPages)
+                currentPage = 1;
 
             errorMessage = string.Empty;
         }
@@ -640,6 +814,7 @@
     // Apply Member Filters
     private async Task ApplyMemberFilters()
     {
+        currentPage = 1;
         await LoadMembers();
     }
 
@@ -655,7 +830,15 @@
 
         membershipTo = null;
 
+        selectedSortBy = "name";
+
         await ApplyMemberFilters();
+    }
+
+    private void GoToPage(int page)
+    {
+        if (page >= 1 && page <= TotalPages)
+            currentPage = page;
     }
 
 }

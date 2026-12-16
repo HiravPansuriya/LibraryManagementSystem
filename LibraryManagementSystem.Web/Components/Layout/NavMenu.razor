@@ -54,6 +54,19 @@
                 </NavLink>
             </div>
 
+            <div class="nav-item">
+                <NavLink class="nav-link"
+                         href="/profile"
+                         title="My Profile"
+                         @onclick="HandleNavigate">
+                    <span class="menu-icon"><i class="bi bi-person-circle"></i></span>
+                    @if (!IsCollapsed)
+                    {
+                        <span class="menu-text">My Profile</span>
+                    }
+                </NavLink>
+            </div>
+
             <AuthorizeView Roles="Admin">
                 <Authorized Context="adminAuth">
 

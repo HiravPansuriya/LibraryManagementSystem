@@ -163,8 +163,14 @@ namespace LibraryManagementSystem.API.Services
                 query = query.Where(m => m.MembershipDate < toDate);
             }
 
-            return await query
-                .OrderBy(m => m.FullName)
+            var orderedQuery = filter.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "newest" => query.OrderByDescending(m => m.MembershipDate),
+                "oldest" => query.OrderBy(m => m.MembershipDate),
+                _ => query.OrderBy(m => m.FullName)
+            };
+
+            return await orderedQuery
                 .Select(m => new MemberResponseDto
                 {
                     Id = m.Id,

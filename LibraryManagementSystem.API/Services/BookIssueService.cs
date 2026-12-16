@@ -311,8 +311,14 @@ namespace LibraryManagementSystem.API.Services
                 query = query.Where(i => i.DueDateUtc < toDate);
             }
 
-            return await query
-                .OrderByDescending(i => i.IssuedAtUtc)
+            var orderedQuery = filter.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "duesoon" => query.OrderBy(i => i.DueDateUtc),
+                "booktitle" => query.OrderBy(i => i.Book.Title).ThenByDescending(i => i.IssuedAtUtc),
+                _ => query.OrderByDescending(i => i.IssuedAtUtc)
+            };
+
+            return await orderedQuery
                 .Select(i => new BookIssueResponseDto
                 {
                     Id = i.Id,

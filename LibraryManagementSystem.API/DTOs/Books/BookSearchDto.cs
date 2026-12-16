@@ -8,5 +8,8 @@
 
         // Available, Unavailable or null (All)
         public string? Availability { get; set; }
+
+        // title, author, newest, available
+        public string? SortBy { get; set; }
     }
 }

@@ -10,15 +10,18 @@ namespace LibraryManagementSystem.Web.Services
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly TokenStore _tokenStore;
         private readonly CustomAuthenticationStateProvider _authenticationProvider;
+        private readonly AuthenticatedApiClient _apiClient;
 
         public AuthApiService(
             IHttpClientFactory httpClientFactory,
             TokenStore tokenStore,
-            CustomAuthenticationStateProvider authenticationProvider)
+            CustomAuthenticationStateProvider authenticationProvider,
+            AuthenticatedApiClient apiClient)
         {
             _httpClientFactory = httpClientFactory;
             _tokenStore = tokenStore;
             _authenticationProvider = authenticationProvider;
+            _apiClient = apiClient;
         }
 
         public async Task<AuthResponse?> LoginAsync(LoginRequest request)
@@ -88,6 +91,26 @@ namespace LibraryManagementSystem.Web.Services
             await _tokenStore.ClearTokenAsync();
 
             _authenticationProvider.NotifyAuthenticationChanged();
+        }
+
+        public async Task<UserProfileDto?> GetProfileAsync()
+        {
+            return await _apiClient.GetFromJsonAsync<UserProfileDto>(
+                "api/auth/profile");
+        }
+
+        public async Task UpdateProfileAsync(UpdateProfileModel model)
+        {
+            await _apiClient.PutAsJsonAsync(
+                "api/auth/profile",
+                model);
+        }
+
+        public async Task ChangePasswordAsync(ChangePasswordModel model)
+        {
+            await _apiClient.PostAsJsonAsync(
+                "api/auth/change-password",
+                model);
         }
 
         private static async Task<string> ReadErrorMessageAsync(

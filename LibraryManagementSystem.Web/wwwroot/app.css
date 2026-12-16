@@ -433,3 +433,16 @@ h1:focus {
 .blazor-error-boundary::after {
     content: "An error has occurred.";
 }
+
+/* Pagination */
+.pagination .page-link {
+    color: var(--lms-primary);
+    border-color: var(--lms-border);
+    font-weight: 600;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--lms-primary);
+    border-color: var(--lms-primary);
+    color: #ffffff;
+}

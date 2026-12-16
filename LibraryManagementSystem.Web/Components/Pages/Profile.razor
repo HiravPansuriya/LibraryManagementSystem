@@ -1,0 +1,317 @@
+@page "/profile"
+
+@using LibraryManagementSystem.Web.Models.Auth
+@using LibraryManagementSystem.Web.Services
+@inject AuthApiService AuthApi
+
+<PageTitle>My Profile - Athenaeum LMS</PageTitle>
+
+<div class="container-fluid py-3">
+
+    <div class="lms-page-header">
+        <div>
+            <h1 class="lms-page-title">My Profile</h1>
+            <p class="lms-page-subtitle">
+                Manage your personal details and account security.
+            </p>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-success"></div>
+            <p class="text-muted mt-2 mb-0">Loading profile...</p>
+        </div>
+    }
+    else if (profile == null)
+    {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between">
+            <span>@(loadError ?? "Unable to load your profile.")</span>
+            <button class="btn btn-outline-danger btn-sm" @onclick="LoadProfileAsync">
+                Try Again
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- Left Column: Account Summary -->
+            <div class="col-lg-4">
+                <div class="card p-4 h-100">
+                    <div class="text-center mb-4">
+                        <div class="lms-member-avatar mx-auto mb-3" style="width: 72px; height: 72px; border-radius: 20px; font-size: 1.75rem;">
+                            @(string.IsNullOrWhiteSpace(profile.FullName) ? "U" : profile.FullName.Substring(0, 1))
+                        </div>
+                        <h4 class="lms-serif fw-bold mb-1">@profile.FullName</h4>
+                        <p class="text-muted small mb-2">@profile.Email</p>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            @profile.Role
+                        </span>
+                    </div>
+
+                    <div class="border-top pt-3 d-flex flex-column gap-2 small" style="border-color: var(--lms-border) !important;">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Account Status</span>
+                            @if (profile.IsActive)
+                            {
+                                <span class="text-success fw-semibold">Active</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger fw-semibold">Inactive</span>
+                            }
+                        </div>
+
+                        @if (profile.MembershipDate.HasValue)
+                        {
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Member Since</span>
+                                <span class="fw-semibold">@profile.MembershipDate.Value.ToLocalTime().ToString("dd MMM yyyy")</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Edit Profile & Change Password -->
+            <div class="col-lg-8 d-flex flex-column gap-4">
+
+                <!-- Profile Details Form -->
+                <div class="card">
+                    <div class="card-header d-flex align-items-center gap-2">
+                        <i class="bi bi-person-gear text-success"></i>
+                        <h5>Personal Information</h5>
+                    </div>
+                    <div class="card-body p-4">
+
+                        @if (!string.IsNullOrWhiteSpace(profileSuccess))
+                        {
+                            <div class="alert alert-success d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>@profileSuccess</span>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(profileError))
+                        {
+                            <div class="alert alert-danger d-flex align-items-center gap-2">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <span>@profileError</span>
+                            </div>
+                        }
+
+                        <EditForm Model="profileModel" OnValidSubmit="HandleUpdateProfileAsync">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="text-danger small mb-3" />
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    <InputText class="form-control" @bind-Value="profileModel.FullName" disabled="@isSavingProfile" />
+                                    <ValidationMessage For="@(() => profileModel.FullName)" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" value="@profile.Email" disabled />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone Number</label>
+                                    <InputText class="form-control" placeholder="Optional phone number" @bind-Value="profileModel.PhoneNumber" disabled="@isSavingProfile" />
+                                    <ValidationMessage For="@(() => profileModel.PhoneNumber)" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Address</label>
+                                    <InputText class="form-control" placeholder="Optional address" @bind-Value="profileModel.Address" disabled="@isSavingProfile" />
+                                    <ValidationMessage For="@(() => profileModel.Address)" />
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" disabled="@isSavingProfile">
+                                <i class="bi bi-check2 me-1"></i>
+                                @(isSavingProfile ? "Saving..." : "Save Changes")
+                            </button>
+                        </EditForm>
+
+                    </div>
+                </div>
+
+                <!-- Change Password Form -->
+                <div class="card">
+                    <div class="card-header d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-lock text-warning"></i>
+                        <h5>Change Password</h5>
+                    </div>
+                    <div class="card-body p-4">
+
+                        @if (!string.IsNullOrWhiteSpace(passwordSuccess))
+                        {
+                            <div class="alert alert-success d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>@passwordSuccess</span>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(passwordError))
+                        {
+                            <div class="alert alert-danger d-flex align-items-center gap-2">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <span>@passwordError</span>
+                            </div>
+                        }
+
+                        <EditForm Model="passwordModel" OnValidSubmit="HandleChangePasswordAsync">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="text-danger small mb-3" />
+
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Current Password</label>
+                                    <InputText class="form-control" type="password" @bind-Value="passwordModel.CurrentPassword" disabled="@isChangingPassword" />
+                                    <ValidationMessage For="@(() => passwordModel.CurrentPassword)" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">New Password</label>
+                                    <InputText class="form-control" type="password" @bind-Value="passwordModel.NewPassword" disabled="@isChangingPassword" />
+                                    <ValidationMessage For="@(() => passwordModel.NewPassword)" />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Confirm New Password</label>
+                                    <InputText class="form-control" type="password" @bind-Value="passwordModel.ConfirmPassword" disabled="@isChangingPassword" />
+                                    <ValidationMessage For="@(() => passwordModel.ConfirmPassword)" />
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" disabled="@isChangingPassword">
+                                <i class="bi bi-key me-1"></i>
+                                @(isChangingPassword ? "Updating..." : "Update Password")
+                            </button>
+                        </EditForm>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    private UserProfileDto? profile;
+    private UpdateProfileModel profileModel = new();
+    private ChangePasswordModel passwordModel = new();
+
+    private bool isLoading = true;
+    private bool isSavingProfile;
+    private bool isChangingPassword;
+
+    private string? loadError;
+    private string? profileSuccess;
+    private string? profileError;
+    private string? passwordSuccess;
+    private string? passwordError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        isLoading = true;
+        loadError = null;
+
+        try
+        {
+            profile = await AuthApi.GetProfileAsync();
+
+            if (profile != null)
+            {
+                profileModel = new UpdateProfileModel
+                {
+                    FullName = profile.FullName,
+                    PhoneNumber = profile.PhoneNumber,
+                    Address = profile.Address
+                };
+            }
+        }
+        catch (ApiRequestException ex)
+        {
+            loadError = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "Unable to connect to the Library API.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task HandleUpdateProfileAsync()
+    {
+        if (isSavingProfile)
+            return;
+
+        isSavingProfile = true;
+        profileSuccess = null;
+        profileError = null;
+
+        try
+        {
+            await AuthApi.UpdateProfileAsync(profileModel);
+            await LoadProfileAsync();
+            profileSuccess = "Profile updated successfully!";
+        }
+        catch (ApiRequestException ex)
+        {
+            profileError = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            profileError = "Unable to connect to the Library API.";
+        }
+        finally
+        {
+            isSavingProfile = false;
+        }
+    }
+
+    private async Task HandleChangePasswordAsync()
+    {
+        if (isChangingPassword)
+            return;
+
+        isChangingPassword = true;
+        passwordSuccess = null;
+        passwordError = null;
+
+        try
+        {
+            await AuthApi.ChangePasswordAsync(passwordModel);
+            passwordModel = new ChangePasswordModel();
+            passwordSuccess = "Password changed successfully!";
+        }
+        catch (ApiRequestException ex)
+        {
+            passwordError = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            passwordError = "Unable to connect to the Library API.";
+        }
+        finally
+        {
+            isChangingPassword = false;
+        }
+    }
+}

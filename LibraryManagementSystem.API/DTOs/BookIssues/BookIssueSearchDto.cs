@@ -18,5 +18,8 @@ namespace LibraryManagementSystem.API.DTOs.BookIssues
         public DateTime? DueFrom { get; set; }
 
         public DateTime? DueTo { get; set; }
+
+        // newest, dueSoon, bookTitle
+        public string? SortBy { get; set; }
     }
 }

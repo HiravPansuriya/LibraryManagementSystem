@@ -4,4 +4,5 @@
   </Folder>
   <Project Path="LibraryManagementSystem.API/LibraryManagementSystem.API.csproj" />
   <Project Path="LibraryManagementSystem.Web/LibraryManagementSystem.Web.csproj" />
+  <Project Path="LibraryManagementSystem.Tests/LibraryManagementSystem.Tests.csproj" />
 </Solution>

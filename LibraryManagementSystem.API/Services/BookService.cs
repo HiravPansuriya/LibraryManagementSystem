@@ -194,8 +194,15 @@ namespace LibraryManagementSystem.API.Services
                 query = query.Where(b => b.AvailableCopies <= 0);
             }
 
-            return await query
-                .OrderBy(b => b.Title)
+            var orderedQuery = filter.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "author" => query.OrderBy(b => b.Author).ThenBy(b => b.Title),
+                "newest" => query.OrderByDescending(b => b.CreatedAtUtc),
+                "available" => query.OrderByDescending(b => b.AvailableCopies).ThenBy(b => b.Title),
+                _ => query.OrderBy(b => b.Title)
+            };
+
+            return await orderedQuery
                 .Select(b => new BookResponseDto
                 {
                     Id = b.Id,

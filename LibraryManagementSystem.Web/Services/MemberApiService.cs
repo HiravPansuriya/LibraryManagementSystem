@@ -17,7 +17,8 @@ namespace LibraryManagementSystem.Web.Services
             string? searchTerm = null,
             bool? isActive = null,
             DateTime? membershipFrom = null,
-            DateTime? membershipTo = null)
+            DateTime? membershipTo = null,
+            string? sortBy = null)
         {
             var parameters = new List<string>();
 
@@ -43,6 +44,12 @@ namespace LibraryManagementSystem.Web.Services
             {
                 parameters.Add(
                     $"membershipTo={membershipTo.Value:yyyy-MM-dd}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(sortBy))
+            {
+                parameters.Add(
+                    $"sortBy={Uri.EscapeDataString(sortBy)}");
             }
 
             var url = "api/members";

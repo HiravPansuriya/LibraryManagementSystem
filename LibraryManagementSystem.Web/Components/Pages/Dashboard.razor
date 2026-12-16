@@ -10,19 +10,19 @@
 
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<PageTitle>Dashboard - Library Management System</PageTitle>
+<PageTitle>Dashboard - Athenaeum LMS</PageTitle>
 
 <AuthorizeView Roles="Admin">
     <Authorized>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-3">
 
     <!-- Dashboard Header -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div class="lms-page-header">
         <div>
-            <h1 class="fw-bold mb-1">Library Dashboard</h1>
-            <p class="text-muted mb-0">
-                Overview of your library management system.
+            <h1 class="lms-page-title">Library Dashboard</h1>
+            <p class="lms-page-subtitle">
+                Real-time overview of your collection, members, and circulation.
             </p>
         </div>
 
@@ -32,33 +32,35 @@
             @if (isLoading)
             {
                 <span class="spinner-border spinner-border-sm me-2"></span>
-                <span>Loading...</span>
+                <span>Refreshing...</span>
             }
             else
             {
-                <span>↻ Refresh Dashboard</span>
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                <span>Refresh Dashboard</span>
             }
         </button>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-warning" role="alert">
-            @errorMessage
+        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@errorMessage</span>
         </div>
     }
 
     @if (isLoading && summary == null)
     {
         <div class="text-center py-5">
-            <div class="spinner-border text-primary"></div>
+            <div class="spinner-border text-success"></div>
             <p class="text-muted mt-3">Loading dashboard statistics...</p>
         </div>
     }
     else if (summary == null)
     {
-        <div class="alert alert-danger">
-            Dashboard data could not be loaded.
+        <div class="alert alert-danger d-flex align-items-center justify-content-between">
+            <span>Dashboard data could not be loaded.</span>
 
             <button class="btn btn-outline-danger btn-sm ms-2"
                     @onclick="LoadDashboardAsync">
@@ -69,82 +71,94 @@
     else
     {
         <!-- Summary Cards -->
-        <div class="row g-4 mb-4">
+        <div class="row g-3 g-md-4 mb-4">
 
             <div class="col-12 col-sm-6 col-xl-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Total Book Titles</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Total Book Titles</p>
                             <h2 class="fw-bold mb-0">@summary.TotalBookTitles</h2>
                         </div>
-                        <div class="fs-1">📚</div>
+                        <div class="lms-stat-icon teal">
+                            <i class="bi bi-journals"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Total Copies</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Total Copies</p>
                             <h2 class="fw-bold mb-0">@summary.TotalCopies</h2>
                         </div>
-                        <div class="fs-1">📖</div>
+                        <div class="lms-stat-icon amber">
+                            <i class="bi bi-book"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Available Copies</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Available Copies</p>
                             <h2 class="fw-bold text-success mb-0">
                                 @summary.AvailableCopies
                             </h2>
                         </div>
-                        <div class="fs-1">✅</div>
+                        <div class="lms-stat-icon emerald">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Active Members</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Active Members</p>
                             <h2 class="fw-bold mb-0">@summary.ActiveMembers</h2>
                         </div>
-                        <div class="fs-1">👥</div>
+                        <div class="lms-stat-icon slate">
+                            <i class="bi bi-people"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Currently Issued</p>
-                            <h2 class="fw-bold text-primary mb-0">
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Currently Issued</p>
+                            <h2 class="fw-bold mb-0" style="color: #4338ca;">
                                 @summary.CurrentlyIssued
                             </h2>
                         </div>
-                        <div class="fs-1">📕</div>
+                        <div class="lms-stat-icon indigo">
+                            <i class="bi bi-bookmark-check"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Overdue Books</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Overdue Books</p>
                             <h2 class="fw-bold text-danger mb-0">
                                 @summary.OverdueBooks
                             </h2>
                         </div>
-                        <div class="fs-1">⚠️</div>
+                        <div class="lms-stat-icon rose">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -152,17 +166,17 @@
         </div>
 
         <!-- Analytics Section -->
-        <div class="mb-3">
-            <h3 class="fw-bold">Library Analytics</h3>
-            <p class="text-muted">
-                Visual insights into books, issues and memberships.
+        <div class="mt-4 mb-3">
+            <h3 class="lms-serif fw-bold mb-1">Library Analytics</h3>
+            <p class="text-muted small mb-0">
+                Visual insights into collection categories, circulation, and member growth.
             </p>
         </div>
 
         @if (analytics == null && isLoading)
         {
             <div class="text-center py-4">
-                <div class="spinner-border text-primary"></div>
+                <div class="spinner-border text-success"></div>
                 <p class="text-muted mt-2">Loading analytics...</p>
             </div>
         }
@@ -178,13 +192,13 @@
 
                 <!-- Book Category Distribution -->
                 <div class="col-12 col-xl-6">
-                    <div class="card shadow-sm border-0 h-100">
+                    <div class="card h-100">
                         <div class="card-body p-4">
                             <h5 class="fw-bold mb-1">
                                 Book Category Distribution
                             </h5>
 
-                            <p class="text-muted small">
+                            <p class="text-muted small mb-3">
                                 Distribution based on total book copies.
                             </p>
 
@@ -218,12 +232,12 @@
                                                 </span>
 
                                                 <div class="ms-2">
-                                                    <div class="fw-semibold">
+                                                    <div class="fw-semibold small">
                                                         @category.Category
                                                     </div>
                                                     <small class="text-muted">
                                                         @category.TotalCopies copies
-                                                        · @category.TotalBookTitles titles
+                                                        &middot; @category.TotalBookTitles titles
                                                     </small>
                                                 </div>
                                             </div>
@@ -238,13 +252,13 @@
 
                 <!-- Book Issue Statistics -->
                 <div class="col-12 col-xl-6">
-                    <div class="card shadow-sm border-0 h-100">
+                    <div class="card h-100">
                         <div class="card-body p-4">
                             <h5 class="fw-bold mb-1">
                                 Book Issue Statistics
                             </h5>
 
-                            <p class="text-muted small">
+                            <p class="text-muted small mb-3">
                                 Current issue and return status.
                             </p>
 
@@ -262,29 +276,29 @@
 
                                 <div class="mb-4">
                                     <div class="d-flex justify-content-between mb-2">
-                                        <span class="fw-semibold">Currently Issued</span>
+                                        <span class="fw-semibold small">Currently Issued</span>
                                         <strong>
                                             @analytics.IssueStatistics.CurrentlyIssued
                                         </strong>
                                     </div>
 
-                                    <div class="progress" style="height:14px">
-                                        <div class="progress-bar bg-primary"
+                                    <div class="progress lms-progress">
+                                        <div class="progress-bar"
                                              role="progressbar"
-                                             style="width:@GetBarWidth(analytics.IssueStatistics.CurrentlyIssued, issueMaximum)">
+                                             style="background-color: #4338ca; width:@GetBarWidth(analytics.IssueStatistics.CurrentlyIssued, issueMaximum)">
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="mb-4">
                                     <div class="d-flex justify-content-between mb-2">
-                                        <span class="fw-semibold">Returned</span>
+                                        <span class="fw-semibold small">Returned</span>
                                         <strong>
                                             @analytics.IssueStatistics.Returned
                                         </strong>
                                     </div>
 
-                                    <div class="progress" style="height:14px">
+                                    <div class="progress lms-progress">
                                         <div class="progress-bar bg-success"
                                              role="progressbar"
                                              style="width:@GetBarWidth(analytics.IssueStatistics.Returned, issueMaximum)">
@@ -292,15 +306,15 @@
                                     </div>
                                 </div>
 
-                                <div class="mb-4">
+                                <div class="mb-2">
                                     <div class="d-flex justify-content-between mb-2">
-                                        <span class="fw-semibold">Overdue</span>
+                                        <span class="fw-semibold small">Overdue</span>
                                         <strong>
                                             @analytics.IssueStatistics.Overdue
                                         </strong>
                                     </div>
 
-                                    <div class="progress" style="height:14px">
+                                    <div class="progress lms-progress">
                                         <div class="progress-bar bg-danger"
                                              role="progressbar"
                                              style="width:@GetBarWidth(analytics.IssueStatistics.Overdue, issueMaximum)">
@@ -315,13 +329,13 @@
 
                 <!-- Monthly Membership Statistics -->
                 <div class="col-12">
-                    <div class="card shadow-sm border-0">
+                    <div class="card">
                         <div class="card-body p-4">
                             <h5 class="fw-bold mb-1">
                                 Monthly Membership Statistics
                             </h5>
 
-                            <p class="text-muted small">
+                            <p class="text-muted small mb-0">
                                 New member registrations during the last 12 months.
                             </p>
 
@@ -333,11 +347,10 @@
                             }
                             else
                             {
-                                    var monthlyMaximum = Math.Max(
-                                        1,
-                                        analytics.MonthlyMemberships.Max(
-                                            item => item.TotalRegistrations));
-                               
+                                var monthlyMaximum = Math.Max(
+                                    1,
+                                    analytics.MonthlyMemberships.Max(
+                                        item => item.TotalRegistrations));
 
                                 <div class="monthly-chart">
                                     @foreach (var month in analytics.MonthlyMemberships)
@@ -374,12 +387,11 @@
             </div>
         }
 
-        
         <!-- Recent Activities Section -->
         <div class="mt-5 mb-3">
-            <h3 class="fw-bold">Recent Activities</h3>
-            <p class="text-muted">
-                Latest updates from your library.
+            <h3 class="lms-serif fw-bold mb-1">Recent Activities</h3>
+            <p class="text-muted small mb-0">
+                Latest additions, registrations, and circulation updates.
             </p>
         </div>
 
@@ -395,13 +407,15 @@
 
                 <!-- Recently Added Books -->
                 <div class="col-12 col-xl-6">
-                    <div class="card shadow-sm border-0 h-100">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-3">📚 Recently Added Books</h5>
-
+                    <div class="card h-100">
+                        <div class="card-header d-flex align-items-center gap-2">
+                            <i class="bi bi-book text-success"></i>
+                            <h5>Recently Added Books</h5>
+                        </div>
+                        <div class="card-body p-0">
                             @if (recentActivities.RecentBooks.Count == 0)
                             {
-                                <p class="text-muted">No books have been added yet.</p>
+                                <p class="text-muted p-4 mb-0">No books have been added yet.</p>
                             }
                             else
                             {
@@ -422,8 +436,10 @@
                                                         <div class="fw-semibold">@book.Title</div>
                                                         <small class="text-muted">@book.Author</small>
                                                     </td>
-                                                    <td>@book.Category</td>
-                                                    <td class="text-nowrap">
+                                                    <td>
+                                                        <span class="badge bg-light text-dark border">@book.Category</span>
+                                                    </td>
+                                                    <td class="text-nowrap text-muted small">
                                                         @book.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
                                                     </td>
                                                 </tr>
@@ -438,13 +454,15 @@
 
                 <!-- Recently Registered Members -->
                 <div class="col-12 col-xl-6">
-                    <div class="card shadow-sm border-0 h-100">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-3">👥 Recently Registered Members</h5>
-
+                    <div class="card h-100">
+                        <div class="card-header d-flex align-items-center gap-2">
+                            <i class="bi bi-people text-primary"></i>
+                            <h5>Recently Registered Members</h5>
+                        </div>
+                        <div class="card-body p-0">
                             @if (recentActivities.RecentMembers.Count == 0)
                             {
-                                <p class="text-muted">No members have registered yet.</p>
+                                <p class="text-muted p-4 mb-0">No members have registered yet.</p>
                             }
                             else
                             {
@@ -468,14 +486,14 @@
                                                     <td>
                                                         @if (member.IsActive)
                                                         {
-                                                            <span class="badge bg-success">Active</span>
+                                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
                                                         }
                                                         else
                                                         {
-                                                            <span class="badge bg-secondary">Inactive</span>
+                                                            <span class="badge bg-secondary-subtle text-secondary">Inactive</span>
                                                         }
                                                     </td>
-                                                    <td class="text-nowrap">
+                                                    <td class="text-nowrap text-muted small">
                                                         @member.MembershipDate.ToLocalTime().ToString("dd MMM yyyy")
                                                     </td>
                                                 </tr>
@@ -490,13 +508,15 @@
 
                 <!-- Recent Book Issues -->
                 <div class="col-12">
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-3">📖 Recent Book Issues</h5>
-
+                    <div class="card">
+                        <div class="card-header d-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-left-right text-warning"></i>
+                            <h5>Recent Book Issues</h5>
+                        </div>
+                        <div class="card-body p-0">
                             @if (recentActivities.RecentBookIssues.Count == 0)
                             {
-                                <p class="text-muted">No book issue records found.</p>
+                                <p class="text-muted p-4 mb-0">No book issue records found.</p>
                             }
                             else
                             {
@@ -517,20 +537,20 @@
                                                 <tr>
                                                     <td class="fw-semibold">@issue.BookTitle</td>
                                                     <td>@issue.MemberName</td>
-                                                    <td class="text-nowrap">
+                                                    <td class="text-nowrap text-muted small">
                                                         @issue.IssuedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
                                                     </td>
-                                                    <td class="text-nowrap">
+                                                    <td class="text-nowrap text-muted small">
                                                         @issue.DueDateUtc.ToLocalTime().ToString("dd MMM yyyy")
                                                     </td>
                                                     <td>
                                                         @if (issue.Status == "Issued")
                                                         {
-                                                            <span class="badge bg-primary">Issued</span>
+                                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Issued</span>
                                                         }
                                                         else if (issue.Status == "Returned")
                                                         {
-                                                            <span class="badge bg-success">Returned</span>
+                                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Returned</span>
                                                         }
                                                         else
                                                         {
@@ -550,15 +570,12 @@
             </div>
         }
 
-
         <!-- Dashboard Status -->
-        <div class="card shadow-sm border-0 mt-4">
-            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h6 class="mb-1">Dashboard Status</h6>
-                    <span class="text-success">
-                        ● Connected to Library API
-                    </span>
+        <div class="card mt-4">
+            <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="status-dot"></span>
+                    <span class="fw-semibold small">Connected to Library API</span>
                 </div>
 
                 <small class="text-muted">
@@ -581,33 +598,44 @@
 </AuthorizeView>
 
 <style>
+    .lms-progress {
+        height: 12px;
+        border-radius: 999px;
+        background-color: #f0ece3;
+    }
+
     .category-donut {
-        width: 220px;
-        height: 220px;
+        width: 210px;
+        height: 210px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
     }
 
     .donut-center {
-        width: 135px;
-        height: 135px;
+        width: 130px;
+        height: 130px;
         border-radius: 50%;
         background: white;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        box-shadow: var(--lms-shadow-sm);
     }
 
     .donut-center strong {
-        font-size: 28px;
+        font-family: var(--lms-font-serif);
+        font-size: 1.75rem;
+        color: var(--lms-ink);
     }
 
     .donut-center small {
-        color: #6c757d;
+        color: var(--lms-muted);
+        font-size: 0.75rem;
     }
 
     .category-legend {
@@ -615,8 +643,8 @@
     }
 
     .legend-dot {
-        width: 13px;
-        height: 13px;
+        width: 12px;
+        height: 12px;
         border-radius: 50%;
         flex-shrink: 0;
     }
@@ -626,7 +654,7 @@
         align-items: flex-end;
         justify-content: space-around;
         gap: 12px;
-        min-height: 260px;
+        min-height: 250px;
         padding: 20px 5px 0;
         overflow-x: auto;
     }
@@ -634,8 +662,8 @@
     .monthly-column {
         flex: 1;
         min-width: 35px;
-        max-width: 90px;
-        height: 230px;
+        max-width: 84px;
+        height: 220px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -643,30 +671,42 @@
     }
 
     .monthly-value {
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--lms-ink);
         margin-bottom: 6px;
     }
 
     .monthly-bar-area {
         width: 100%;
-        height: 170px;
+        height: 165px;
         display: flex;
         align-items: flex-end;
         justify-content: center;
     }
 
     .monthly-bar {
-        width: 65%;
+        width: 62%;
         min-height: 0;
-        background: #0d6efd;
-        border-radius: 6px 6px 0 0;
+        background: linear-gradient(180deg, #197b67 0%, #0f5c4d 100%);
+        border-radius: 8px 8px 0 0;
         transition: height 0.3s ease;
     }
 
     .monthly-label {
-        margin-top: 9px;
-        color: #6c757d;
+        margin-top: 8px;
+        color: var(--lms-muted);
+        font-weight: 600;
+        font-size: 0.74rem;
+    }
+
+    .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background-color: #16a34a;
+        display: inline-block;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
     }
 </style>
 
@@ -683,14 +723,14 @@
 
     private readonly string[] categoryColors =
     {
-        "#0d6efd",
-        "#198754",
-        "#ffc107",
-        "#dc3545",
-        "#6f42c1",
-        "#fd7e14",
-        "#20c997",
-        "#6610f2"
+        "#0f5c4d",
+        "#b45309",
+        "#4338ca",
+        "#15803d",
+        "#be123c",
+        "#0369a1",
+        "#7c3aed",
+        "#0f766e"
     };
 
     protected override async Task OnInitializedAsync()

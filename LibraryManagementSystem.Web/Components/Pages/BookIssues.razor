@@ -13,26 +13,24 @@
 @inject BookApiService BookApiService
 @inject MemberApiService MemberApiService
 
-<PageTitle>Book Issue Management</PageTitle>
+<PageTitle>Issues &amp; Returns - Athenaeum LMS</PageTitle>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-3">
 
-    <div class="d-flex justify-content-between
-        align-items-center mb-4">
+    <div class="lms-page-header">
 
         <div>
-            <h2>Book Issue Management</h2>
+            <h1 class="lms-page-title">Issues &amp; Returns</h1>
 
-            <p class="text-muted">
-                Issue books to registered library members.
+            <p class="lms-page-subtitle">
+                Issue books to active members and process returns.
             </p>
         </div>
 
         <button class="btn btn-primary"
                 @onclick="StartIssue">
-
-            + Issue New Book
-
+            <i class="bi bi-plus-lg me-1"></i>
+            Issue New Book
         </button>
 
     </div>
@@ -40,35 +38,38 @@
 
     @if (!string.IsNullOrEmpty(successMessage))
     {
-        <div class="alert alert-success">
-            @successMessage
+        <div class="alert alert-success d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@successMessage</span>
         </div>
     }
 
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="alert alert-danger">
-            @errorMessage
+        <div class="alert alert-danger d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>@errorMessage</span>
         </div>
     }
 
 
     @if (isFormVisible)
     {
-        <div class="card shadow-sm mb-4">
+        <div class="card mb-4">
 
-            <div class="card-header">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-journal-arrow-up text-success"></i>
                 <h5>Issue New Book</h5>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
 
                 <EditForm Model="formModel"
                           OnValidSubmit="IssueBook">
 
                     <DataAnnotationsValidator />
 
-                    <ValidationSummary />
+                    <ValidationSummary class="text-danger small mb-3" />
 
                     <div class="row">
 
@@ -176,26 +177,27 @@
                         </div>
                     }
 
+                    <div class="mt-2">
+                        <button type="submit"
+                                class="btn btn-success me-2"
+                                disabled="@isSaving">
+                            <i class="bi bi-check2 me-1"></i>
+                            @(isSaving
+                                ? "Processing..."
+                                : "Confirm Issue")
 
-                    <button type="submit"
-                            class="btn btn-success me-2"
-                            disabled="@isSaving">
-
-                        @(isSaving
-                            ? "Processing..."
-                            : "Confirm Issue")
-
-                    </button>
+                        </button>
 
 
-                    <button type="button"
-                            class="btn btn-secondary"
-                            @onclick="CancelForm"
-                            disabled="@isSaving">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                @onclick="CancelForm"
+                                disabled="@isSaving">
 
-                        Cancel
+                            Cancel
 
-                    </button>
+                        </button>
+                    </div>
 
                 </EditForm>
 
@@ -204,15 +206,20 @@
         </div>
     }
 
-    
+
     <!-- BOOK ISSUE SEARCH AND FILTERS -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-
-            <h5 class="mb-3">
-                Search and Filter Book Issues
-            </h5>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-funnel text-muted"></i>
+                    <h6 class="fw-bold mb-0">
+                        Search &amp; Filter Circulation Records
+                    </h6>
+                </div>
+                <span class="badge bg-light text-dark border">@issues.Count records</span>
+            </div>
 
             <div class="row g-3">
 
@@ -316,13 +323,11 @@
                 </div>
 
                 <!-- Buttons -->
-                <div class="col-md-6 d-flex align-items-end">
+                <div class="col-md-6 d-flex align-items-end gap-2">
 
-                    <button class="btn btn-primary me-2"
+                    <button class="btn btn-primary"
                             @onclick="ApplyIssueFilters">
-
-                        Search
-
+                        <i class="bi bi-search me-1"></i> Search
                     </button>
 
                     <button class="btn btn-secondary"
@@ -340,157 +345,145 @@
     </div>
 
 
-    <div class="card shadow-sm">
-
-        <div class="card-header">
-            <h5>Book Issue History</h5>
+    <!-- BOOK ISSUE TRANSACTION CARDS -->
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-success"></div>
+            <p class="text-muted mt-2 mb-0">Loading issue records...</p>
         </div>
+    }
+    else if (issues.Count == 0)
+    {
+        <div class="card p-5 text-center">
+            <div class="mb-2" style="font-size: 2.5rem; color: var(--lms-muted);">
+                <i class="bi bi-journal-arrow-up"></i>
+            </div>
+            <h5 class="fw-bold mb-1">No circulation records found</h5>
+            <p class="text-muted small mb-0">
+                Issue a book to a member or adjust your search filters.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
 
-        <div class="card-body">
-
-            @if (isLoading)
+            @foreach (var issue in issues)
             {
-                <p>Loading issue records...</p>
-            }
-            else if (issues.Count == 0)
-            {
-                <div class="alert alert-info">
-                    No books have been issued yet.
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
+                <div class="col-12 col-lg-6">
+                    <div class="lms-item-card h-100 p-4">
 
-                    <table class="table table-bordered
-                        table-hover align-middle">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="text-muted small fw-semibold">#@issue.Id</span>
+                                    <code class="small text-dark bg-light px-2 py-1 rounded border">@issue.ISBN</code>
+                                </div>
+                                <h5 class="lms-serif fw-bold mb-0">@issue.BookTitle</h5>
+                            </div>
 
-                        <thead class="table-light">
-
-                            <tr>
-                                <th>Issue ID</th>
-                                <th>Book Title</th>
-                                <th>ISBN</th>
-                                <th>Member Name</th>
-                                <th>Email</th>
-                                <th>Issue Date</th>
-                                <th>Due Date</th>
-                                <th>Returned Date</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @foreach (var issue in issues)
+                            @if (issue.Status == "Issued")
                             {
-                                <tr>
-
-                                    <td>@issue.Id</td>
-
-                                    <td>@issue.BookTitle</td>
-
-                                    <td>@issue.ISBN</td>
-
-                                    <td>@issue.MemberName</td>
-
-                                    <td>@issue.MemberEmail</td>
-
-                                    <td>
-                                        @issue.IssuedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
-                                    </td>
-
-                                    <td>
-                                        @issue.DueDateUtc.ToLocalTime().ToString("dd MMM yyyy")
-                                    </td>
-
-                                    <td>
-                                        @if (issue.ReturnedAtUtc.HasValue)
-                                        {
-                                            @issue.ReturnedAtUtc.Value.ToLocalTime().ToString("dd MMM yyyy")
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">-</span>
-                                        }
-                                    </td>
-
-                                    <td>
-
-                                        @if (issue.Status == "Issued")
-                                        {
-                                            <span class="badge bg-primary">
-                                                Issued
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-success">
-                                                Returned
-                                            </span>
-                                        }
-
-                                    </td>
-
-                                    <td>
-
-                                        @if (issue.Status == "Issued")
-                                        {
-                                            <button class="btn btn-sm btn-success" @onclick="() => StartReturn(issue.Id)">
-
-                                                Return
-
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-success">
-                                                Completed
-                                            </span>
-                                        }
-
-                                        @if (pendingReturnIssueId == issue.Id)
-                                        {
-                                            <div class="mt-2">
-
-                                                <small class="text-danger">
-                                                    Confirm book return?
-                                                </small>
-
-                                                <button class="btn btn-sm btn-success ms-1" @onclick="ConfirmReturn" disabled="@isSaving">
-
-                                                    Yes
-
-                                                </button>
-
-                                                <button class="btn btn-sm btn-secondary ms-1" @onclick="CancelReturn" disabled="@isSaving">
-
-                                                    No
-
-                                                </button>
-
-                                            </div>
-                                        }
-
-                                    </td>
-
-                                </tr>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                    Issued
+                                </span>
                             }
+                            else
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    Returned
+                                </span>
+                            }
+                        </div>
 
-                        </tbody>
+                        <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background: var(--lms-surface-subtle); border: 1px solid var(--lms-border);">
+                            <div class="lms-member-avatar" style="width: 36px; height: 36px; border-radius: 10px; font-size: 0.9rem;">
+                                @(string.IsNullOrWhiteSpace(issue.MemberName) ? "M" : issue.MemberName.Substring(0, 1))
+                            </div>
+                            <div class="min-w-0">
+                                <div class="fw-semibold small text-truncate">@issue.MemberName</div>
+                                <div class="text-muted small text-truncate">@issue.MemberEmail</div>
+                            </div>
+                        </div>
 
-                    </table>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="lms-meta-chip">
+                                <i class="bi bi-calendar-event"></i>
+                                <span>Issued: @issue.IssuedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</span>
+                            </span>
 
+                            <span class="lms-meta-chip">
+                                <i class="bi bi-calendar-check"></i>
+                                <span>Due: @issue.DueDateUtc.ToLocalTime().ToString("dd MMM yyyy")</span>
+                            </span>
+
+                            @if (issue.ReturnedAtUtc.HasValue)
+                            {
+                                <span class="lms-meta-chip text-success">
+                                    <i class="bi bi-check2-circle"></i>
+                                    <span>Returned: @issue.ReturnedAtUtc.Value.ToLocalTime().ToString("dd MMM yyyy")</span>
+                                </span>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-end align-items-center pt-3 mt-auto border-top" style="border-color: var(--lms-border) !important;">
+                            @if (issue.Status == "Issued")
+                            {
+                                <button class="btn btn-sm btn-success"
+                                        @onclick="() => StartReturn(issue.Id)">
+                                    <i class="bi bi-arrow-return-left me-1"></i> Return Book
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="text-success small fw-semibold">
+                                    <i class="bi bi-check2-all me-1"></i> Completed
+                                </span>
+                            }
+                        </div>
+
+                    </div>
                 </div>
             }
 
         </div>
-
-    </div>
+    }
 
 </div>
+
+<!-- RETURN CONFIRMATION MODAL -->
+@if (pendingReturnIssueId != null)
+{
+    var targetIssue = issues.FirstOrDefault(i => i.Id == pendingReturnIssueId);
+
+    <div class="lms-modal-backdrop">
+        <div class="lms-modal-card">
+            <div class="lms-modal-icon success">
+                <i class="bi bi-arrow-return-left"></i>
+            </div>
+
+            <h4 class="lms-serif fw-bold mb-2">Confirm Book Return?</h4>
+            <p class="text-muted small mb-4">
+                Mark <strong>@(targetIssue?.BookTitle ?? $"Issue #{pendingReturnIssueId}")</strong>
+                borrowed by <strong>@(targetIssue?.MemberName ?? "member")</strong> as returned?
+            </p>
+
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-secondary px-4"
+                        @onclick="CancelReturn"
+                        disabled="@isSaving">
+                    Cancel
+                </button>
+                <button class="btn btn-success px-4"
+                        @onclick="ConfirmReturn"
+                        disabled="@isSaving">
+                    <i class="bi bi-check2 me-1"></i> Yes, Return Book
+                </button>
+            </div>
+        </div>
+    </div>
+}
 
 
 @code {

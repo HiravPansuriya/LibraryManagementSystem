@@ -11,120 +11,155 @@
 
     <NotAuthorized>
 
-<PageTitle>Welcome - Library Management System</PageTitle>
+<PageTitle>Athenaeum — Modern Library Management System</PageTitle>
 
-<div class="container-fluid py-4">
+<div class="container-xl py-4">
 
     <!-- Hero Section -->
     <section class="lms-hero rounded-4 p-4 p-lg-5 mb-5">
-        <div class="row align-items-center g-4">
+        <div class="row align-items-center g-5">
 
             <div class="col-lg-7">
-                <span class="badge bg-primary-subtle text-primary mb-3">
-                    YOUR DIGITAL LIBRARY EXPERIENCE
+                <span class="hero-eyebrow mb-3">
+                    <i class="bi bi-sparkles me-1"></i>
+                    MODERN LIBRARY &amp; CIRCULATION SUITE
                 </span>
 
                 <h1 class="display-4 fw-bold mb-3">
-                    Discover. Read. Learn.
+                    Discover. Read. <span style="color: var(--lms-primary);">Learn.</span>
                 </h1>
 
-                <h3 class="fw-semibold mb-3">
-                    Your Library, Simplified.
-                </h3>
-
-                <p class="lead text-secondary mb-4">
-                    Welcome to the Library Management System.
-                    A smarter way to organize books, manage memberships,
-                    track book issues and make library operations easier.
+                <p class="lead hero-lead mb-4">
+                    Welcome to <strong>Athenaeum LMS</strong> — a calm, organized platform
+                    to curate book collections, manage member directories, track 14-day
+                    borrowing &amp; returns, and monitor real-time library analytics.
                 </p>
 
                 <div class="d-flex flex-wrap gap-3">
                     <a href="/login" class="btn btn-primary btn-lg px-4">
                         <i class="bi bi-box-arrow-in-right me-2"></i>
-                        Login
+                        Login to Portal
                     </a>
 
                     <a href="/register"
-                       class="btn btn-outline-primary btn-lg px-4">
+                       class="btn btn-outline-primary btn-lg px-4 bg-white">
                         <i class="bi bi-person-plus me-2"></i>
-                        Create Account
+                        Create Free Account
                     </a>
                 </div>
             </div>
 
-            <div class="col-lg-5 text-center">
-                <div class="hero-book">
-                    <div class="book-icon">📚</div>
-                    <h4 class="fw-bold mt-3">A World of Knowledge</h4>
-                    <p class="text-secondary mb-0">
-                        Manage your library with ease.
+            <div class="col-lg-5">
+                <div class="hero-showcase">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="showcase-badge">
+                            <i class="bi bi-book-half"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            <i class="bi bi-shield-check me-1"></i> Role-Secured
+                        </span>
+                    </div>
+
+                    <h4 class="lms-serif fw-bold mb-1">A World of Knowledge</h4>
+                    <p class="text-muted small mb-4">
+                        Everything librarians and readers need in one unified workspace.
                     </p>
+
+                    <div class="showcase-pills">
+                        <div class="showcase-pill">
+                            <span class="pill-icon teal"><i class="bi bi-search"></i></span>
+                            <div>
+                                <div class="fw-semibold small">Instant Catalog Search</div>
+                                <small class="text-muted">Title, Author, ISBN &amp; Category</small>
+                            </div>
+                        </div>
+                        <div class="showcase-pill">
+                            <span class="pill-icon amber"><i class="bi bi-calendar-check"></i></span>
+                            <div>
+                                <div class="fw-semibold small">14-Day Circulation Tracking</div>
+                                <small class="text-muted">Automated due dates &amp; overdue alerts</small>
+                            </div>
+                        </div>
+                        <div class="showcase-pill">
+                            <span class="pill-icon indigo"><i class="bi bi-speedometer2"></i></span>
+                            <div>
+                                <div class="fw-semibold small">Admin &amp; Member Dashboards</div>
+                                <small class="text-muted">Tailored insights for every role</small>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
         </div>
     </section>
 
-    <!-- Introduction -->
-    <section class="text-center mb-5">
-        <h2 class="fw-bold mb-3">Everything Your Library Needs</h2>
-
+    <!-- Features Section -->
+    <section class="text-center mb-4 pt-2">
+        <span class="section-kicker">CORE CAPABILITIES</span>
+        <h2 class="fw-bold mb-2 mt-1">Everything Your Library Needs</h2>
         <p class="text-muted mx-auto intro-text">
-            Our LMS brings essential library operations together
-            in one convenient and easy-to-use platform.
+            Designed for clarity and speed—manage every volume, member, and transaction without clutter.
         </p>
     </section>
 
-    <!-- Features -->
     <section class="row g-4 mb-5">
 
         <div class="col-12 col-md-6 col-xl-3">
-            <div class="card feature-card h-100 border-0 shadow-sm">
+            <div class="card feature-card h-100">
                 <div class="card-body p-4">
-                    <div class="feature-icon">📚</div>
-                    <h5 class="fw-bold mt-3">Book Management</h5>
-                    <p class="text-muted mb-0">
+                    <div class="feature-icon teal">
+                        <i class="bi bi-book"></i>
+                    </div>
+                    <h5 class="fw-bold mt-3">Book Catalog</h5>
+                    <p class="text-muted small mb-0">
                         Organize book records, authors, ISBNs,
-                        categories and availability.
+                        categories, and real-time copy availability.
                     </p>
                 </div>
             </div>
         </div>
 
         <div class="col-12 col-md-6 col-xl-3">
-            <div class="card feature-card h-100 border-0 shadow-sm">
+            <div class="card feature-card h-100">
                 <div class="card-body p-4">
-                    <div class="feature-icon">👥</div>
-                    <h5 class="fw-bold mt-3">Member Management</h5>
-                    <p class="text-muted mb-0">
-                        Maintain member information and manage
-                        library registrations.
+                    <div class="feature-icon amber">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h5 class="fw-bold mt-3">Member Directory</h5>
+                    <p class="text-muted small mb-0">
+                        Maintain member profiles, contact details,
+                        and active or inactive membership statuses.
                     </p>
                 </div>
             </div>
         </div>
 
         <div class="col-12 col-md-6 col-xl-3">
-            <div class="card feature-card h-100 border-0 shadow-sm">
+            <div class="card feature-card h-100">
                 <div class="card-body p-4">
-                    <div class="feature-icon">📖</div>
-                    <h5 class="fw-bold mt-3">Book Issues</h5>
-                    <p class="text-muted mb-0">
-                        Track issued books, due dates,
-                        returns and overdue records.
+                    <div class="feature-icon indigo">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
+                    <h5 class="fw-bold mt-3">Issues &amp; Returns</h5>
+                    <p class="text-muted small mb-0">
+                        Track issued books, due dates, returns,
+                        and overdue records with transactional accuracy.
                     </p>
                 </div>
             </div>
         </div>
 
         <div class="col-12 col-md-6 col-xl-3">
-            <div class="card feature-card h-100 border-0 shadow-sm">
+            <div class="card feature-card h-100">
                 <div class="card-body p-4">
-                    <div class="feature-icon">📊</div>
-                    <h5 class="fw-bold mt-3">Smart Dashboard</h5>
-                    <p class="text-muted mb-0">
-                        View library statistics, analytics
-                        and recent activities.
+                    <div class="feature-icon emerald">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h5 class="fw-bold mt-3">Smart Analytics</h5>
+                    <p class="text-muted small mb-0">
+                        View live library statistics, category charts,
+                        and recent borrowing activities at a glance.
                     </p>
                 </div>
             </div>
@@ -135,62 +170,71 @@
     <!-- How It Works -->
     <section class="how-it-works rounded-4 p-4 p-lg-5 mb-5">
         <div class="text-center mb-4">
-            <h2 class="fw-bold">Get Started in Three Simple Steps</h2>
-            <p class="text-muted">
-                Your library experience starts here.
+            <span class="section-kicker">GETTING STARTED</span>
+            <h2 class="fw-bold mt-1">Three Simple Steps</h2>
+            <p class="text-muted mb-0">
+                Start exploring or managing your library in under a minute.
             </p>
         </div>
 
-        <div class="row g-4 text-center">
+        <div class="row g-4 text-center mt-1">
 
             <div class="col-md-4">
-                <div class="step-number">01</div>
-                <h5 class="fw-bold">Create an Account</h5>
-                <p class="text-muted mb-0">
-                    Register to get started with the library system.
-                </p>
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <h5 class="fw-bold">Create an Account</h5>
+                    <p class="text-muted small mb-0">
+                        Sign up to unlock your personal library dashboard.
+                    </p>
+                </div>
             </div>
 
             <div class="col-md-4">
-                <div class="step-number">02</div>
-                <h5 class="fw-bold">Login Securely</h5>
-                <p class="text-muted mb-0">
-                    Access features based on your assigned role.
-                </p>
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <h5 class="fw-bold">Login Securely</h5>
+                    <p class="text-muted small mb-0">
+                        JWT-protected access tailored to your Admin or Member role.
+                    </p>
+                </div>
             </div>
 
             <div class="col-md-4">
-                <div class="step-number">03</div>
-                <h5 class="fw-bold">Explore Your Library</h5>
-                <p class="text-muted mb-0">
-                    Discover books and use your available dashboard features.
-                </p>
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <h5 class="fw-bold">Explore Your Library</h5>
+                    <p class="text-muted small mb-0">
+                        Browse books, manage circulation, and track your reading history.
+                    </p>
+                </div>
             </div>
 
         </div>
     </section>
 
     <!-- Call to Action -->
-    <section class="text-center py-4 mb-4">
-        <h2 class="fw-bold">Ready to Get Started?</h2>
+    <section class="cta-banner rounded-4 p-4 p-lg-5 text-center mb-4">
+        <h2 class="fw-bold text-white mb-2">Ready to Get Started?</h2>
 
-        <p class="text-muted mb-4">
-            Join us and experience simpler library management.
+        <p class="text-white-50 mb-4">
+            Join Athenaeum LMS and experience smarter, cleaner library management.
         </p>
 
-        <a href="/register" class="btn btn-primary btn-lg px-5">
-            Get Started
-        </a>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/register" class="btn btn-light btn-lg px-4 fw-bold" style="color: var(--lms-primary);">
+                Create Account
+            </a>
+            <a href="/login" class="btn btn-outline-light btn-lg px-4">
+                Login
+            </a>
+        </div>
     </section>
 
     <!-- Footer -->
-    <footer class="text-center border-top pt-4">
-        <h5 class="fw-bold">📚 Library Management System</h5>
-        <p class="text-muted small mb-1">
-            Making library management simple and efficient.
-        </p>
+    <footer class="text-center border-top pt-4 pb-2" style="border-color: var(--lms-border) !important;">
+        <h6 class="lms-serif fw-bold mb-1">Athenaeum Library Management System</h6>
         <p class="text-muted small mb-0">
-            © @DateTime.Now.Year Library Management System. All rights reserved.
+            &copy; @DateTime.Now.Year Library Management System. All rights reserved.
         </p>
     </footer>
 
@@ -198,66 +242,151 @@
 
 <style>
     .lms-hero {
-        background: linear-gradient(135deg, #eef4ff, #f8faff);
-        border: 1px solid #e1eaf8;
+        background: radial-gradient(circle at top right, #e6f4f1 0%, #faf9f6 55%, #ffffff 100%);
+        border: 1px solid var(--lms-border);
+        box-shadow: var(--lms-shadow-sm);
     }
 
-    .hero-book {
-        background: white;
-        border-radius: 24px;
-        padding: 45px 20px;
-        box-shadow: 0 12px 35px rgba(30, 41, 59, 0.08);
+    .hero-eyebrow {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--lms-primary-soft);
+        color: var(--lms-primary);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
     }
 
-    .book-icon {
-        font-size: 100px;
-        line-height: 1.3;
+    .hero-lead {
+        color: var(--lms-muted);
+        font-size: 1.05rem;
+        line-height: 1.7;
+    }
+
+    .hero-showcase {
+        background: #ffffff;
+        border: 1px solid var(--lms-border);
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: var(--lms-shadow);
+    }
+
+    .showcase-badge {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #0d6e5b, #0f1f26);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: 0 8px 20px rgba(13, 110, 91, 0.25);
+    }
+
+    .showcase-pills {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .showcase-pill {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: var(--lms-surface-subtle);
+        border: 1px solid var(--lms-border);
+    }
+
+    .pill-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 1rem;
+    }
+
+    .pill-icon.teal { background: #e6f4f1; color: #0d6e5b; }
+    .pill-icon.amber { background: #fef3c7; color: #b45309; }
+    .pill-icon.indigo { background: #e0e7ff; color: #4338ca; }
+
+    .section-kicker {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--lms-primary);
     }
 
     .feature-card {
-        border-radius: 16px;
+        border-radius: 18px;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 25px rgba(30, 41, 59, 0.12) !important;
-        }
-
-    .feature-icon {
-        font-size: 38px;
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--lms-shadow) !important;
     }
 
+    .feature-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+
+    .feature-icon.teal { background: #e6f4f1; color: #0d6e5b; }
+    .feature-icon.amber { background: #fef3c7; color: #b45309; }
+    .feature-icon.indigo { background: #e0e7ff; color: #4338ca; }
+    .feature-icon.emerald { background: #dcfce7; color: #15803d; }
+
     .intro-text {
-        max-width: 650px;
+        max-width: 600px;
     }
 
     .how-it-works {
-        background: #f3f6fb;
-        border: 1px solid #e5eaf2;
+        background: var(--lms-surface);
+        border: 1px solid var(--lms-border);
+    }
+
+    .step-card {
+        padding: 12px;
     }
 
     .step-number {
-        width: 55px;
-        height: 55px;
-        border-radius: 50%;
-        background: #1e293b;
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: #0f1f26;
         color: white;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: bold;
-        font-size: 18px;
-        margin: 0 auto 16px;
+        font-weight: 700;
+        font-size: 1rem;
+        margin: 0 auto 14px;
+    }
+
+    .cta-banner {
+        background: linear-gradient(135deg, #0f1f26 0%, #0d6e5b 100%);
+        box-shadow: var(--lms-shadow);
     }
 
     @@media (max-width: 576px) {
         .lms-hero {
-            padding: 25px !important;
+            padding: 24px !important;
         }
 
         .display-4 {
-            font-size: 2.3rem;
+            font-size: 2.15rem;
         }
     }
 </style>

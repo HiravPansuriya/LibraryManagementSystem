@@ -3,16 +3,16 @@
 
 @inject DashboardApiService DashboardService
 
-<PageTitle>My Dashboard - Library Management System</PageTitle>
+<PageTitle>My Dashboard - Athenaeum LMS</PageTitle>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-3">
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div class="lms-page-header">
         <div>
-            <h1 class="fw-bold mb-1">Welcome, @dashboard?.MemberName! 👋</h1>
-            <p class="text-muted mb-0">
-                Here's an overview of your library activity.
+            <h1 class="lms-page-title">Welcome, @dashboard?.MemberName</h1>
+            <p class="lms-page-subtitle">
+                Here is an overview of your personal library activity and borrowing history.
             </p>
         </div>
 
@@ -22,33 +22,35 @@
             @if (isLoading)
             {
                 <span class="spinner-border spinner-border-sm me-2"></span>
-                <span>Loading...</span>
+                <span>Refreshing...</span>
             }
             else
             {
-                <span>↻ Refresh Dashboard</span>
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                <span>Refresh Dashboard</span>
             }
         </button>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-warning">
-            @errorMessage
+        <div class="alert alert-warning d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@errorMessage</span>
         </div>
     }
 
     @if (isLoading && dashboard == null)
     {
         <div class="text-center py-5">
-            <div class="spinner-border text-primary"></div>
+            <div class="spinner-border text-success"></div>
             <p class="text-muted mt-3">Loading your dashboard...</p>
         </div>
     }
     else if (dashboard == null)
     {
-        <div class="alert alert-danger">
-            Unable to load your dashboard.
+        <div class="alert alert-danger d-flex align-items-center justify-content-between">
+            <span>Unable to load your dashboard.</span>
 
             <button class="btn btn-outline-danger btn-sm ms-2"
                     @onclick="LoadDashboardAsync">
@@ -59,60 +61,68 @@
     else
     {
         <!-- Personal Summary Cards -->
-        <div class="row g-4 mb-4">
+        <div class="row g-3 g-md-4 mb-4">
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Total Book Titles</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Total Book Titles</p>
                             <h2 class="fw-bold mb-0">
                                 @dashboard.TotalBookTitles
                             </h2>
                         </div>
-                        <div class="fs-1">📚</div>
+                        <div class="lms-stat-icon teal">
+                            <i class="bi bi-journals"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Available Copies</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Available Copies</p>
                             <h2 class="fw-bold text-success mb-0">
                                 @dashboard.AvailableCopies
                             </h2>
                         </div>
-                        <div class="fs-1">✅</div>
+                        <div class="lms-stat-icon emerald">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Currently Issued</p>
-                            <h2 class="fw-bold text-primary mb-0">
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Currently Issued</p>
+                            <h2 class="fw-bold mb-0" style="color: #4338ca;">
                                 @dashboard.CurrentlyIssued
                             </h2>
                         </div>
-                        <div class="fs-1">📖</div>
+                        <div class="lms-stat-icon indigo">
+                            <i class="bi bi-book"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body p-4 d-flex justify-content-between">
+                <div class="card lms-stat-card h-100">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted mb-2">Overdue Books</p>
+                            <p class="text-muted small fw-semibold text-uppercase mb-1">Overdue Books</p>
                             <h2 class="fw-bold text-danger mb-0">
                                 @dashboard.OverdueBooks
                             </h2>
                         </div>
-                        <div class="fs-1">⚠️</div>
+                        <div class="lms-stat-icon rose">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -120,17 +130,19 @@
         </div>
 
         <!-- Borrowing Summary -->
-        <div class="card shadow-sm border-0 mb-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>My Borrowing Summary</h5>
+            </div>
             <div class="card-body p-4">
-                <h5 class="fw-bold mb-3">My Borrowing Summary</h5>
 
                 <div class="row g-3">
 
                     <div class="col-md-6">
-                        <div class="p-3 rounded bg-light">
-                            <div class="d-flex justify-content-between">
-                                <span>Currently Issued</span>
-                                <strong class="text-primary">
+                        <div class="p-3 rounded-3 border" style="background: var(--lms-surface-subtle); border-color: var(--lms-border) !important;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted fw-medium">Currently Issued</span>
+                                <strong style="color: #4338ca; font-size: 1.1rem;">
                                     @dashboard.CurrentlyIssued
                                 </strong>
                             </div>
@@ -138,10 +150,10 @@
                     </div>
 
                     <div class="col-md-6">
-                        <div class="p-3 rounded bg-light">
-                            <div class="d-flex justify-content-between">
-                                <span>Overdue</span>
-                                <strong class="text-danger">
+                        <div class="p-3 rounded-3 border" style="background: var(--lms-surface-subtle); border-color: var(--lms-border) !important;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted fw-medium">Overdue</span>
+                                <strong class="text-danger" style="font-size: 1.1rem;">
                                     @dashboard.OverdueBooks
                                 </strong>
                             </div>
@@ -149,10 +161,10 @@
                     </div>
 
                     <div class="col-md-6">
-                        <div class="p-3 rounded bg-light">
-                            <div class="d-flex justify-content-between">
-                                <span>Returned Books</span>
-                                <strong class="text-success">
+                        <div class="p-3 rounded-3 border" style="background: var(--lms-surface-subtle); border-color: var(--lms-border) !important;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted fw-medium">Returned Books</span>
+                                <strong class="text-success" style="font-size: 1.1rem;">
                                     @dashboard.ReturnedBooks
                                 </strong>
                             </div>
@@ -160,10 +172,10 @@
                     </div>
 
                     <div class="col-md-6">
-                        <div class="p-3 rounded bg-light">
-                            <div class="d-flex justify-content-between">
-                                <span>Total Borrowing Records</span>
-                                <strong>
+                        <div class="p-3 rounded-3 border" style="background: var(--lms-surface-subtle); border-color: var(--lms-border) !important;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted fw-medium">Total Borrowing Records</span>
+                                <strong style="font-size: 1.1rem;">
                                     @dashboard.MyBookIssues.Count
                                 </strong>
                             </div>
@@ -175,22 +187,23 @@
         </div>
 
         <!-- My Book History -->
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h5 class="fw-bold mb-1">My Book History</h5>
-                        <p class="text-muted small mb-0">
-                            Your issued and returned books.
-                        </p>
-                    </div>
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5>My Book History</h5>
+                    <p class="text-muted small mb-0 mt-1">
+                        Your issued and returned books.
+                    </p>
                 </div>
+            </div>
+            <div class="card-body p-0">
 
                 @if (dashboard.MyBookIssues.Count == 0)
                 {
-                    <div class="alert alert-info mb-0">
-                        You haven't borrowed any books yet.
+                    <div class="p-4">
+                        <div class="alert alert-info mb-0">
+                            You haven't borrowed any books yet.
+                        </div>
                     </div>
                 }
                 else
@@ -217,39 +230,39 @@
                                             @issue.BookTitle
                                         </td>
 
-                                        <td>@issue.Author</td>
+                                        <td class="text-muted">@issue.Author</td>
 
-                                        <td class="text-nowrap">
+                                        <td class="text-nowrap small text-muted">
                                             @issue.IssuedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
                                         </td>
 
-                                        <td class="text-nowrap">
+                                        <td class="text-nowrap small text-muted">
                                             @issue.DueDateUtc.ToLocalTime().ToString("dd MMM yyyy")
                                         </td>
 
-                                        <td class="text-nowrap">
+                                        <td class="text-nowrap small text-muted">
                                             @if (issue.ReturnedAtUtc.HasValue)
                                             {
                                                 @issue.ReturnedAtUtc.Value.ToLocalTime().ToString("dd MMM yyyy")
                                             }
                                             else
                                             {
-                                                <span class="text-muted">-</span>
+                                                <span>-</span>
                                             }
                                         </td>
 
                                         <td>
                                             @if (issue.IsOverdue)
                                             {
-                                                <span class="badge bg-danger">Overdue</span>
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Overdue</span>
                                             }
                                             else if (issue.Status == "Issued")
                                             {
-                                                <span class="badge bg-primary">Issued</span>
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Issued</span>
                                             }
                                             else if (issue.Status == "Returned")
                                             {
-                                                <span class="badge bg-success">Returned</span>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Returned</span>
                                             }
                                             else
                                             {
@@ -270,13 +283,11 @@
         </div>
 
         <!-- Dashboard Status -->
-        <div class="card shadow-sm border-0 mt-4">
-            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h6 class="mb-1">Dashboard Status</h6>
-                    <span class="text-success">
-                        ● Connected to Library API
-                    </span>
+        <div class="card mt-4">
+            <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span style="width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block;box-shadow:0 0 0 3px rgba(22,163,74,0.2);"></span>
+                    <span class="fw-semibold small">Connected to Library API</span>
                 </div>
 
                 <small class="text-muted">

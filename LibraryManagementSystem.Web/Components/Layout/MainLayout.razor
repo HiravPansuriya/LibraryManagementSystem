@@ -8,25 +8,60 @@
 
 <div class="page">
 
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+    <!-- Collapsible Sidebar (Only visible when logged in) -->
+    <AuthorizeView>
+        <Authorized Context="sidebarAuth">
+            <aside class="sidebar @(isSidebarCollapsed ? "collapsed" : "") @(isMobileMenuOpen ? "mobile-open" : "")">
+                <NavMenu IsCollapsed="@isSidebarCollapsed"
+                         OnToggleCollapse="ToggleSidebar"
+                         OnNavigate="CloseMobileMenu" />
+            </aside>
+
+            @if (isMobileMenuOpen)
+            {
+                <div class="sidebar-mobile-backdrop d-md-none" @onclick="CloseMobileMenu"></div>
+            }
+        </Authorized>
+    </AuthorizeView>
 
     <!-- Main Application -->
     <main>
 
-        <!-- Top Navigation Bar -->
+        <!-- Upper Navigation Bar -->
         <header class="lms-topbar">
 
-            <div class="topbar-heading">
-                <span class="topbar-section-icon">📚</span>
-                <div>
-                    <span class="topbar-title">Library Management System</span>
-                    <span class="topbar-subtitle">
-                        Manage your library efficiently
-                    </span>
-                </div>
+            <div class="topbar-left">
+                <AuthorizeView>
+                    <Authorized Context="toggleAuth">
+                        <!-- Desktop Collapse / Expand Button -->
+                        <button type="button"
+                                class="topbar-icon-btn d-none d-md-inline-flex"
+                                @onclick="ToggleSidebar"
+                                title="@(isSidebarCollapsed ? "Expand sidebar" : "Minimize sidebar")">
+                            <i class="bi @(isSidebarCollapsed ? "bi-layout-sidebar-inset" : "bi-layout-sidebar")"></i>
+                        </button>
+
+                        <!-- Mobile Menu Toggle Button -->
+                        <button type="button"
+                                class="topbar-icon-btn d-inline-flex d-md-none"
+                                @onclick="ToggleMobileMenu"
+                                title="Toggle navigation">
+                            <i class="bi @(isMobileMenuOpen ? "bi-x-lg" : "bi-list")"></i>
+                        </button>
+                    </Authorized>
+                </AuthorizeView>
+
+                <a href="/" class="topbar-brand-link">
+                    <div class="topbar-section-icon">
+                        <i class="bi bi-journals"></i>
+                    </div>
+                    <div>
+                        <span class="topbar-title">Athenaeum LMS</span>
+                        <span class="topbar-subtitle">
+                            Digital Library &amp; Circulation Suite
+                        </span>
+                    </div>
+                </a>
             </div>
 
             <div class="topbar-actions">
@@ -43,7 +78,6 @@
 
                             <div class="user-information">
                                 <span class="user-welcome">
-                                    Welcome,
                                     @(auth.User.Identity?.Name ?? "User")
                                 </span>
 
@@ -56,28 +90,28 @@
 
                         <button class="logout-button"
                                 @onclick="HandleLogout">
-
-                            <span>↪</span>
-                            Logout
-
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-sm-inline">Logout</span>
                         </button>
 
                     </Authorized>
 
                     <NotAuthorized>
 
-                        <div class="public-topbar-message">
-                            Your Library, Simplified.
-                        </div>
+                        <NavLink href="/" Match="NavLinkMatch.All" class="topbar-nav-link d-none d-md-inline-flex">
+                            Home
+                        </NavLink>
 
                         <NavLink href="/login"
                                  class="topbar-login">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>
                             Login
                         </NavLink>
 
                         <NavLink href="/register"
                                  class="topbar-register">
-                            Register
+                            <i class="bi bi-person-plus me-1"></i>
+                            Sign Up
                         </NavLink>
 
                     </NotAuthorized>
@@ -89,7 +123,7 @@
         </header>
 
         <!-- Main Page Content -->
-        <article class="content px-4">
+        <article class="content px-3 px-md-4">
 
             @Body
 
@@ -112,82 +146,127 @@
 
 <style>
 
-    /* Main Top Navigation */
-
     .lms-topbar {
-        min-height: 76px;
-        padding: 10px 28px;
-        background: #ffffff;
-        border-bottom: 1px solid #e2e8f0;
-display: flex;
+        min-height: 70px;
+        padding: 10px 24px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--lms-border);
+        display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 16px;
-position: sticky;
+        position: sticky;
         top: 0;
         z-index: 100;
-box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 4px 20px rgba(15, 31, 38, 0.03);
     }
 
-    /* Topbar Heading */
-
-    .topbar-heading {
+    .topbar-left {
         display: flex;
         align-items: center;
         gap: 12px;
     }
 
+    .topbar-icon-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--lms-border);
+        background: var(--lms-surface-subtle);
+        color: var(--lms-ink);
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+
+    .topbar-icon-btn:hover {
+        background: var(--lms-primary-soft);
+        border-color: var(--lms-primary);
+        color: var(--lms-primary);
+    }
+
+    .topbar-brand-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+    }
+
     .topbar-section-icon {
-        width: 43px;
-        height: 43px;
+        width: 40px;
+        height: 40px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #eff6ff;
-        border-radius: 12px;
-        font-size: 23px;
+        background: linear-gradient(135deg, #0d6e5b, #0f1f26);
+        color: #ffffff;
+        border-radius: 11px;
+        font-size: 1.15rem;
+        box-shadow: 0 4px 10px rgba(13, 110, 91, 0.22);
     }
 
     .topbar-title {
         display: block;
-        color: #1e293b;
-        font-size: 15px;
+        color: var(--lms-ink);
+        font-family: var(--lms-font-serif);
+        font-size: 1.08rem;
         font-weight: 700;
+        line-height: 1.15;
     }
 
     .topbar-subtitle {
         display: block;
-        color: #94a3b8;
-        font-size: 12px;
-        margin-top: 2px;
+        color: var(--lms-muted);
+        font-size: 0.74rem;
+        margin-top: 1px;
     }
-
-    /* Right Side Actions */
 
     .topbar-actions {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 12px;
     }
 
-    /* User Profile */
+    .topbar-nav-link {
+        padding: 7px 14px;
+        border-radius: 9px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--lms-muted);
+        text-decoration: none;
+        transition: all 0.16s ease;
+    }
+
+    .topbar-nav-link:hover,
+    .topbar-nav-link.active {
+        color: var(--lms-primary);
+        background: var(--lms-primary-soft);
+    }
 
     .user-profile {
         display: flex;
         align-items: center;
-        gap: 11px;
+        gap: 10px;
+        padding: 4px 14px 4px 5px;
+        background: var(--lms-surface-subtle);
+        border: 1px solid var(--lms-border);
+        border-radius: 999px;
     }
 
     .user-avatar {
-        width: 42px;
-        height: 42px;
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #2563eb, #1e40af);
+        background: linear-gradient(135deg, #0d6e5b, #0f1f26);
         color: white;
-display: flex;
+        display: flex;
         justify-content: center;
         align-items: center;
-font-size: 17px;
+        font-size: 0.9rem;
         font-weight: 700;
         text-transform: uppercase;
     }
@@ -195,144 +274,131 @@ font-size: 17px;
     .user-information {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        line-height: 1.15;
     }
 
     .user-welcome {
-        color: #1e293b;
-        font-size: 13px;
+        color: var(--lms-ink);
+        font-size: 0.83rem;
         font-weight: 600;
     }
 
     .user-role {
         width: fit-content;
-        padding: 2px 9px;
-        border-radius: 20px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 11px;
+        color: var(--lms-primary);
+        font-size: 0.68rem;
         font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
     }
 
-    /* Logout Button */
-
     .logout-button {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 7px;
-border: none;
-        border-radius: 9px;
-padding: 10px 16px;
-background: #ef4444;
-        color: white;
-font-size: 13px;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        padding: 8px 14px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 0.84rem;
         font-weight: 600;
-transition: all 0.2s ease;
+        transition: all 0.18s ease;
     }
 
     .logout-button:hover {
         background: #dc2626;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 12px rgba(239, 68, 68, 0.2);
-    }
-
-    /* Public Navigation */
-
-    .public-topbar-message {
-        color: #64748b;
-        font-size: 13px;
-        font-weight: 500;
+        border-color: #dc2626;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
     }
 
     .topbar-login,
     .topbar-register {
-        padding: 9px 17px;
-        border-radius: 9px;
-        font-size: 13px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 0.86rem;
         font-weight: 600;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: all 0.18s ease;
+        display: inline-flex;
+        align-items: center;
     }
 
     .topbar-login {
-        background: #2563eb;
+        background: var(--lms-primary);
         color: white;
+        box-shadow: 0 3px 10px rgba(13, 110, 91, 0.18);
     }
 
     .topbar-login:hover {
-        background: #1d4ed8;
+        background: var(--lms-primary-hover);
         color: white;
     }
 
     .topbar-register {
-        border: 1px solid #2563eb;
-        color: #2563eb;
+        border: 1px solid var(--lms-border);
+        background: #ffffff;
+        color: var(--lms-ink);
     }
 
     .topbar-register:hover {
-        background: #eff6ff;
-        color: #1d4ed8;
+        background: var(--lms-surface-subtle);
+        border-color: var(--lms-primary);
+        color: var(--lms-primary);
     }
 
-    /* Responsive Design */
+    .sidebar-mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 31, 38, 0.5);
+        z-index: 1030;
+    }
 
-    @@media (max-width: 768px) {
-
+    @@media (max-width: 767px) {
         .lms-topbar {
             padding: 10px 14px;
-            flex-wrap: wrap;
-        }
-
-        .topbar-title {
-            font-size: 13px;
         }
 
         .topbar-subtitle {
-            font-size: 10px;
-        }
-
-        .topbar-actions {
-            gap: 10px;
-        }
-
-        .public-topbar-message {
             display: none;
         }
-}
 
-    @@media (max-width: 480px) {
-
-        .topbar-heading {
-            gap: 7px;
+        .user-information {
+            display: none;
         }
 
-        .topbar-section-icon {
-            width: 35px;
-            height: 35px;
-            font-size: 19px;
+        .user-profile {
+            padding: 3px;
         }
-
-        .user-welcome {
-            font-size: 11px;
-        }
-
-        .user-avatar {
-            width: 34px;
-            height: 34px;
-        }
-
-        .logout-button {
-            padding: 8px 10px;
-            font-size: 11px;
-        }
-}
+    }
 
 </style>
 
 @code {
 
+    private bool isSidebarCollapsed;
+    private bool isMobileMenuOpen;
+
+    private void ToggleSidebar()
+    {
+        isSidebarCollapsed = !isSidebarCollapsed;
+    }
+
+    private void ToggleMobileMenu()
+    {
+        isMobileMenuOpen = !isMobileMenuOpen;
+    }
+
+    private void CloseMobileMenu()
+    {
+        isMobileMenuOpen = false;
+    }
+
     private async Task HandleLogout()
     {
+        isMobileMenuOpen = false;
         await AuthApi.LogoutAsync();
 
         Navigation.NavigateTo("/");

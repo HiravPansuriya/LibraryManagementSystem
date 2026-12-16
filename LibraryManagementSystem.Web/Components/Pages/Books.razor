@@ -9,17 +9,16 @@
 
 @inject BookApiService BookApiService
 
-<PageTitle>Book Management</PageTitle>
+<PageTitle>Book Catalog - Athenaeum LMS</PageTitle>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-3">
 
-    <div class="d-flex justify-content-between
-                align-items-center mb-4">
+    <div class="lms-page-header">
 
         <div>
-            <h2>Book Management</h2>
-            <p class="text-muted">
-                Manage your library book collection.
+            <h1 class="lms-page-title">Book Catalog</h1>
+            <p class="lms-page-subtitle">
+                Browse, search, and manage your library book collection.
             </p>
         </div>
 
@@ -27,9 +26,8 @@
             <Authorized>
                 <button class="btn btn-primary"
                     @onclick="StartCreate">
-
-                        + Add New Book
-
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add New Book
                 </button>
             </Authorized>
         </AuthorizeView>
@@ -38,23 +36,26 @@
 
     @if (!string.IsNullOrEmpty(successMessage))
     {
-        <div class="alert alert-success">
-            @successMessage
+        <div class="alert alert-success d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@successMessage</span>
         </div>
     }
 
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="alert alert-danger">
-            @errorMessage
+        <div class="alert alert-danger d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>@errorMessage</span>
         </div>
     }
 
     @if (isFormVisible)
     {
-        <div class="card shadow-sm mb-4">
+        <div class="card mb-4">
 
-            <div class="card-header">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-journal-plus text-success"></i>
                 <h5>
                     @(selectedBookId == null
                         ? "Add New Book"
@@ -62,14 +63,14 @@
                 </h5>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
 
                 <EditForm Model="formModel"
                           OnValidSubmit="SaveBook">
 
                     <DataAnnotationsValidator />
 
-                    <ValidationSummary />
+                    <ValidationSummary class="text-danger small mb-3" />
 
                     <div class="row">
 
@@ -79,6 +80,7 @@
                             </label>
 
                             <InputText class="form-control"
+                                       placeholder="Enter book title"
                                        @bind-Value="formModel.Title" />
 
                             <ValidationMessage
@@ -91,6 +93,7 @@
                             </label>
 
                             <InputText class="form-control"
+                                       placeholder="Enter author name"
                                        @bind-Value="formModel.Author" />
 
                             <ValidationMessage
@@ -103,6 +106,7 @@
                             </label>
 
                             <InputText class="form-control"
+                                       placeholder="e.g. 978-0-13-468599-1"
                                        @bind-Value="formModel.ISBN" />
 
                             <ValidationMessage
@@ -115,6 +119,7 @@
                             </label>
 
                             <InputText class="form-control"
+                                       placeholder="e.g. Technology, Fiction"
                                        @bind-Value="formModel.Category" />
 
                             <ValidationMessage
@@ -127,6 +132,8 @@
                             </label>
 
                             <InputTextArea class="form-control"
+                                           rows="3"
+                                           placeholder="Brief synopsis or notes..."
                                            @bind-Value="formModel.Description" />
 
                             <ValidationMessage
@@ -147,26 +154,28 @@
 
                     </div>
 
-                    <button type="submit"
-                            class="btn btn-success me-2"
-                            disabled="@isSaving">
+                    <div class="mt-2">
+                        <button type="submit"
+                                class="btn btn-success me-2"
+                                disabled="@isSaving">
+                            <i class="bi bi-check2 me-1"></i>
+                            @(isSaving
+                                ? "Saving..."
+                                : selectedBookId == null
+                                    ? "Add Book"
+                                    : "Update Book")
 
-                        @(isSaving
-                            ? "Saving..."
-                            : selectedBookId == null
-                                ? "Add Book"
-                                : "Update Book")
+                        </button>
 
-                    </button>
+                        <button type="button"
+                                class="btn btn-secondary"
+                                @onclick="CancelForm"
+                                disabled="@isSaving">
 
-                    <button type="button"
-                            class="btn btn-secondary"
-                            @onclick="CancelForm"
-                            disabled="@isSaving">
+                            Cancel
 
-                        Cancel
-
-                    </button>
+                        </button>
+                    </div>
 
                 </EditForm>
 
@@ -175,13 +184,17 @@
         </div>
     }
 
-    
     <!-- BOOK SEARCH AND FILTERS -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-
-            <h5 class="mb-3">Search and Filter Books</h5>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-funnel text-muted"></i>
+                    <h6 class="fw-bold mb-0">Search &amp; Filter Catalog</h6>
+                </div>
+                <span class="badge bg-light text-dark border">@books.Count books</span>
+            </div>
 
             <div class="row g-3">
 
@@ -242,20 +255,17 @@
                 </div>
 
                 <!-- Buttons -->
-                <div class="col-md-2 d-flex align-items-end">
+                <div class="col-md-2 d-flex align-items-end gap-2">
 
-                    <button class="btn btn-primary me-2"
+                    <button class="btn btn-primary flex-fill"
                             @onclick="ApplyBookFilters">
-
-                        Search
-
+                        <i class="bi bi-search me-1"></i> Search
                     </button>
 
                     <button class="btn btn-secondary"
-                            @onclick="ClearBookFilters">
-
+                            @onclick="ClearBookFilters"
+                            title="Clear filters">
                         Clear
-
                     </button>
 
                 </div>
@@ -265,145 +275,144 @@
         </div>
     </div>
 
-
-    <div class="card shadow-sm">
-
-        <div class="card-header">
-            <h5>Books List</h5>
+    <!-- BOOKS CARD GRID -->
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-success"></div>
+            <p class="text-muted mt-2 mb-0">Loading books...</p>
         </div>
+    }
+    else if (books.Count == 0)
+    {
+        <div class="card p-5 text-center">
+            <div class="mb-2" style="font-size: 2.5rem; color: var(--lms-muted);">
+                <i class="bi bi-book"></i>
+            </div>
+            <h5 class="fw-bold mb-1">No books found</h5>
+            <p class="text-muted small mb-0">
+                Try adjusting your search filters or add your first book to the catalog.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
 
-        <div class="card-body">
-
-            @if (isLoading)
+            @foreach (var book in books)
             {
-                <p>Loading books...</p>
-            }
-            else if (books.Count == 0)
-            {
-                <div class="alert alert-info">
-                    No books found. Add your first book!
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="lms-item-card h-100">
+                        <div class="lms-book-spine @(book.AvailableCopies > 0 ? "" : "unavailable")"></div>
 
-                    <table class="table table-bordered
-                                  table-hover align-middle">
+                        <div class="p-4 d-flex flex-column flex-grow-1">
 
-                        <thead class="table-light">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <span class="badge bg-light text-dark border">@book.Category</span>
+                                <span class="text-muted small fw-semibold">#@book.Id</span>
+                            </div>
 
-                            <tr>
-                                <th>ID</th>
-                                <th>Title</th>
-                                <th>Author</th>
-                                <th>ISBN</th>
-                                <th>Category</th>
-                                <th>Total</th>
-                                <th>Available</th>
-                                <th>Actions</th>
-                            </tr>
+                            <h5 class="lms-serif fw-bold mb-1" style="font-size: 1.15rem;">
+                                @book.Title
+                            </h5>
 
-                        </thead>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-person me-1"></i> @book.Author
+                            </p>
 
-                        <tbody>
-
-                            @foreach (var book in books)
+                            @if (!string.IsNullOrWhiteSpace(book.Description))
                             {
-                                <tr>
-
-                                    <td>@book.Id</td>
-
-                                    <td>@book.Title</td>
-
-                                    <td>@book.Author</td>
-
-                                    <td>@book.ISBN</td>
-
-                                    <td>@book.Category</td>
-
-                                    <td>@book.TotalCopies</td>
-
-                                    <td>
-                                        @if (book.AvailableCopies > 0)
-                                        {
-                                            <span class="badge bg-success">
-                                                @book.AvailableCopies Available
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-danger">
-                                                Unavailable
-                                            </span>
-                                        }
-                                    </td>
-
-                                    <td>
-                                        <AuthorizeView Roles="Admin">
-                                            <Authorized>
-                                                <button class="btn btn-sm btn-warning me-1"
-                                                    @onclick="() => StartEdit(book)">
-
-                                                    Edit
-
-                                                </button>
-                                            </Authorized>
-                                        </AuthorizeView>
-
-                                        <AuthorizeView Roles="Admin">
-                                            <Authorized>
-                                                <button class="btn btn-sm btn-danger"
-                                                    @onclick="() => StartDelete(book.Id)">
-
-                                                    Delete
-
-                                                </button>
-                                            </Authorized>
-                                        </AuthorizeView>
-
-                                        @if (pendingDeleteId == book.Id)
-                                        {
-                                            <div class="mt-2">
-
-                                                <small class="text-danger">
-                                                    Confirm deletion?
-                                                </small>
-
-                                                <button class="btn btn-sm btn-danger ms-1"
-                                                        @onclick="ConfirmDelete">
-
-                                                    Yes
-
-                                                </button>
-
-                                                <button class="btn btn-sm btn-secondary ms-1"
-                                                        @onclick="CancelDelete">
-
-                                                    No
-
-                                                </button>
-
-                                            </div>
-                                        }
-
-                                    </td>
-
-                                </tr>
+                                <p class="text-muted small mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    @book.Description
+                                </p>
                             }
 
-                        </tbody>
+                            <div class="d-flex flex-wrap gap-2 mt-auto mb-3">
+                                <span class="lms-meta-chip">
+                                    <i class="bi bi-upc-scan"></i>
+                                    <code>@book.ISBN</code>
+                                </span>
 
-                    </table>
+                                <span class="lms-meta-chip">
+                                    <i class="bi bi-layers"></i>
+                                    <span>@book.TotalCopies Total</span>
+                                </span>
+                            </div>
 
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--lms-border) !important;">
+                                @if (book.AvailableCopies > 0)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        @book.AvailableCopies Available
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Unavailable
+                                    </span>
+                                }
+
+                                <AuthorizeView Roles="Admin">
+                                    <Authorized>
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-sm btn-warning"
+                                                    @onclick="() => StartEdit(book)">
+                                                <i class="bi bi-pencil me-1"></i> Edit
+                                            </button>
+
+                                            <button class="btn btn-sm btn-danger"
+                                                    @onclick="() => StartDelete(book.Id)">
+                                                <i class="bi bi-trash me-1"></i> Delete
+                                            </button>
+                                        </div>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+
+                        </div>
+                    </div>
                 </div>
             }
 
         </div>
-
-    </div>
+    }
 
 </div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+@if (pendingDeleteId != null)
+{
+    var bookToDelete = books.FirstOrDefault(b => b.Id == pendingDeleteId);
+
+    <div class="lms-modal-backdrop">
+        <div class="lms-modal-card">
+            <div class="lms-modal-icon danger">
+                <i class="bi bi-trash3"></i>
+            </div>
+
+            <h4 class="lms-serif fw-bold mb-2">Delete Book?</h4>
+            <p class="text-muted small mb-4">
+                Are you sure you want to remove
+                <strong>@(bookToDelete?.Title ?? $"Book #{pendingDeleteId}")</strong>
+                from the catalog? This action cannot be undone.
+            </p>
+
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-secondary px-4"
+                        @onclick="CancelDelete">
+                    Cancel
+                </button>
+                <button class="btn btn-danger px-4"
+                        @onclick="ConfirmDelete">
+                    <i class="bi bi-trash me-1"></i> Yes, Delete
+                </button>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
 

@@ -10,49 +10,50 @@
 
 @inject MemberApiService MemberApiService
 
-<PageTitle>Member Management</PageTitle>
+<PageTitle>Member Directory - Athenaeum LMS</PageTitle>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-3">
 
-    <div class="d-flex justify-content-between
-        align-items-center mb-4">
+    <div class="lms-page-header">
 
         <div>
-            <h2>Member Management</h2>
+            <h1 class="lms-page-title">Member Directory</h1>
 
-            <p class="text-muted">
-                Register and manage library members.
+            <p class="lms-page-subtitle">
+                Register, update, and manage library member accounts.
             </p>
         </div>
 
         <button class="btn btn-primary"
                 @onclick="StartCreate">
-
-            + Register New Member
-
+            <i class="bi bi-person-plus me-1"></i>
+            Register New Member
         </button>
 
     </div>
 
     @if (!string.IsNullOrEmpty(successMessage))
     {
-        <div class="alert alert-success">
-            @successMessage
+        <div class="alert alert-success d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@successMessage</span>
         </div>
     }
 
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="alert alert-danger">
-            @errorMessage
+        <div class="alert alert-danger d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>@errorMessage</span>
         </div>
     }
 
     @if (isFormVisible)
     {
-        <div class="card shadow-sm mb-4">
+        <div class="card mb-4">
 
-            <div class="card-header">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-person-badge text-success"></i>
                 <h5>
                     @(selectedMemberId == null
                         ? "Register New Member"
@@ -60,14 +61,14 @@
                 </h5>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
 
                 <EditForm Model="formModel"
                           OnValidSubmit="SaveMember">
 
                     <DataAnnotationsValidator />
 
-                    <ValidationSummary />
+                    <ValidationSummary class="text-danger small mb-3" />
 
                     <div class="row">
 
@@ -78,6 +79,7 @@
                             </label>
 
                             <InputText class="form-control"
+                                       placeholder="Enter full name"
                                        @bind-Value="formModel.FullName" />
 
                             <ValidationMessage For="@(() => formModel.FullName)" />
@@ -92,6 +94,7 @@
 
                             <InputText class="form-control"
                                        type="email"
+                                       placeholder="name@example.com"
                                        @bind-Value="formModel.Email" />
 
                             <ValidationMessage For="@(() => formModel.Email)" />
@@ -105,6 +108,7 @@
                             </label>
 
                             <InputText class="form-control"
+                                       placeholder="Optional phone number"
                                        @bind-Value="formModel.PhoneNumber" />
 
                             <ValidationMessage For="@(() => formModel.PhoneNumber)" />
@@ -118,6 +122,7 @@
                             </label>
 
                             <InputText class="form-control"
+                                       placeholder="Optional address"
                                        @bind-Value="formModel.Address" />
 
                             <ValidationMessage For="@(() => formModel.Address)" />
@@ -126,26 +131,28 @@
 
                     </div>
 
-                    <button type="submit"
-                            class="btn btn-success me-2"
-                            disabled="@isSaving">
+                    <div class="mt-2">
+                        <button type="submit"
+                                class="btn btn-success me-2"
+                                disabled="@isSaving">
+                            <i class="bi bi-check2 me-1"></i>
+                            @(isSaving
+                                ? "Saving..."
+                                : selectedMemberId == null
+                                    ? "Register Member"
+                                    : "Update Member")
 
-                        @(isSaving
-                            ? "Saving..."
-                            : selectedMemberId == null
-                                ? "Register Member"
-                                : "Update Member")
+                        </button>
 
-                    </button>
+                        <button type="button"
+                                class="btn btn-secondary"
+                                @onclick="CancelForm"
+                                disabled="@isSaving">
 
-                    <button type="button"
-                            class="btn btn-secondary"
-                            @onclick="CancelForm"
-                            disabled="@isSaving">
+                            Cancel
 
-                        Cancel
-
-                    </button>
+                        </button>
+                    </div>
 
                 </EditForm>
 
@@ -154,13 +161,17 @@
         </div>
     }
 
-    
     <!-- MEMBER SEARCH AND FILTERS -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-
-            <h5 class="mb-3">Search and Filter Members</h5>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-funnel text-muted"></i>
+                    <h6 class="fw-bold mb-0">Search &amp; Filter Members</h6>
+                </div>
+                <span class="badge bg-light text-dark border">@members.Count members</span>
+            </div>
 
             <div class="row g-3">
 
@@ -222,13 +233,11 @@
                 </div>
 
                 <!-- Buttons -->
-                <div class="col-md-2 d-flex align-items-end">
+                <div class="col-md-2 d-flex align-items-end gap-2">
 
-                    <button class="btn btn-primary me-2"
+                    <button class="btn btn-primary flex-fill"
                             @onclick="ApplyMemberFilters">
-
-                        Search
-
+                        <i class="bi bi-search me-1"></i> Search
                     </button>
 
                     <button class="btn btn-secondary"
@@ -245,159 +254,142 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
-
-        <div class="card-header">
-            <h5>Members List</h5>
+    <!-- MEMBERS PROFILE CARD GRID -->
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-success"></div>
+            <p class="text-muted mt-2 mb-0">Loading members...</p>
         </div>
+    }
+    else if (members.Count == 0)
+    {
+        <div class="card p-5 text-center">
+            <div class="mb-2" style="font-size: 2.5rem; color: var(--lms-muted);">
+                <i class="bi bi-people"></i>
+            </div>
+            <h5 class="fw-bold mb-1">No members found</h5>
+            <p class="text-muted small mb-0">
+                Try adjusting your filters or register your first library member.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
 
-        <div class="card-body">
-
-            @if (isLoading)
+            @foreach (var member in members)
             {
-                <p>Loading members...</p>
-            }
-            else if (members.Count == 0)
-            {
-                <div class="alert alert-info">
-                    No members registered yet.
-                    Register your first member!
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="lms-item-card h-100 p-4">
 
-                    <table class="table table-bordered
-                        table-hover align-middle">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <div class="d-flex align-items-center gap-3 min-w-0">
+                                <div class="lms-member-avatar">
+                                    @(string.IsNullOrWhiteSpace(member.FullName) ? "M" : member.FullName.Substring(0, 1))
+                                </div>
+                                <div class="min-w-0">
+                                    <h5 class="fw-bold mb-0 text-truncate">@member.FullName</h5>
+                                    <small class="text-muted">Member #@member.Id</small>
+                                </div>
+                            </div>
 
-                        <thead class="table-light">
-
-                            <tr>
-                                <th>ID</th>
-                                <th>Full Name</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Address</th>
-                                <th>Membership Date</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @foreach (var member in members)
+                            @if (member.IsActive)
                             {
-                                <tr>
-
-                                    <td>@member.Id</td>
-
-                                    <td>@member.FullName</td>
-
-                                    <td>@member.Email</td>
-
-                                    <td>
-                                        @(member.PhoneNumber ?? "-")
-                                    </td>
-
-                                    <td>
-                                        @(member.Address ?? "-")
-                                    </td>
-
-                                    <td>
-                                        @member.MembershipDate.ToLocalTime().ToString("dd MMM yyyy")
-                                    </td>
-
-                                    <td>
-                                        @if (member.IsActive)
-                                        {
-                                            <span class="badge bg-success">
-                                                Active
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-danger">
-                                                Inactive
-                                            </span>
-                                        }
-                                    </td>
-
-                                    <td>
-
-                                        <button class="btn btn-sm btn-warning me-1"
-                                                @onclick="() => StartEdit(member)">
-
-                                            Edit
-
-                                        </button>
-
-                                        @if (member.IsActive)
-                                        {
-                                            <button class="btn btn-sm btn-danger"
-                                                    @onclick="() => StartStatusChange(member.Id, false)">
-
-                                                Deactivate
-
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-sm btn-success"
-                                                    @onclick="() => StartStatusChange(member.Id, true)">
-
-                                                Activate
-
-                                            </button>
-                                        }
-
-                                        @if (pendingMemberId == member.Id)
-                                        {
-                                            <div class="mt-2">
-
-                                                <small>
-                                                    Confirm
-                                                    @(pendingIsActive
-                                                        ? "activation"
-                                                        : "deactivation")?
-                                                </small>
-
-                                                <button class="btn btn-sm btn-primary ms-1"
-                                                        @onclick="ConfirmStatusChange">
-
-                                                    Yes
-
-                                                </button>
-
-                                                <button class="btn btn-sm btn-secondary ms-1"
-                                                        @onclick="CancelStatusChange">
-
-                                                    No
-
-                                                </button>
-
-                                            </div>
-                                        }
-
-                                    </td>
-
-                                </tr>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    Active
+                                </span>
                             }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                    Inactive
+                                </span>
+                            }
+                        </div>
 
-                        </tbody>
+                        <div class="d-flex flex-column gap-2 mb-4 small">
+                            <div class="text-muted text-truncate">
+                                <i class="bi bi-envelope me-2"></i>@member.Email
+                            </div>
+                            <div class="text-muted">
+                                <i class="bi bi-telephone me-2"></i>@(member.PhoneNumber ?? "Not provided")
+                            </div>
+                            <div class="text-muted text-truncate">
+                                <i class="bi bi-geo-alt me-2"></i>@(member.Address ?? "Not provided")
+                            </div>
+                        </div>
 
-                    </table>
+                        <div class="d-flex justify-content-between align-items-center pt-3 mt-auto border-top" style="border-color: var(--lms-border) !important;">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                Joined @member.MembershipDate.ToLocalTime().ToString("dd MMM yyyy")
+                            </small>
 
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-warning"
+                                        @onclick="() => StartEdit(member)">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                </button>
+
+                                @if (member.IsActive)
+                                {
+                                    <button class="btn btn-sm btn-danger"
+                                            @onclick="() => StartStatusChange(member.Id, false)">
+                                        Deactivate
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-success"
+                                            @onclick="() => StartStatusChange(member.Id, true)">
+                                        Activate
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
             }
 
         </div>
-
-    </div>
+    }
 
 </div>
+
+<!-- STATUS CHANGE CONFIRMATION MODAL -->
+@if (pendingMemberId != null)
+{
+    var targetMember = members.FirstOrDefault(m => m.Id == pendingMemberId);
+
+    <div class="lms-modal-backdrop">
+        <div class="lms-modal-card">
+            <div class="lms-modal-icon @(pendingIsActive ? "success" : "warning")">
+                <i class="bi @(pendingIsActive ? "bi-person-check" : "bi-person-slash")"></i>
+            </div>
+
+            <h4 class="lms-serif fw-bold mb-2">
+                @(pendingIsActive ? "Activate Member?" : "Deactivate Member?")
+            </h4>
+            <p class="text-muted small mb-4">
+                Are you sure you want to @(pendingIsActive ? "activate" : "deactivate")
+                <strong>@(targetMember?.FullName ?? $"Member #{pendingMemberId}")</strong>?
+            </p>
+
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-secondary px-4"
+                        @onclick="CancelStatusChange">
+                    Cancel
+                </button>
+                <button class="btn @(pendingIsActive ? "btn-success" : "btn-danger") px-4"
+                        @onclick="ConfirmStatusChange">
+                    Yes, @(pendingIsActive ? "Activate" : "Deactivate")
+                </button>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
 

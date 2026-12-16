@@ -705,6 +705,10 @@
 
             await LoadMembers();
         }
+        catch (ApiRequestException ex)
+        {
+            errorMessage = ex.Message;
+        }
         catch (HttpRequestException ex)
         {
             errorMessage = ex.StatusCode switch
@@ -786,6 +790,11 @@
             pendingMemberId = null;
 
             await LoadMembers();
+        }
+        catch (ApiRequestException ex)
+        {
+            errorMessage = ex.Message;
+            pendingMemberId = null;
         }
         catch (HttpRequestException)
         {

@@ -14,6 +14,8 @@ namespace LibraryManagementSystem.API.Interfaces
 
         Task<bool> DeleteBookAsync(int id);
 
+        Task<(bool Success, int StatusCode, string? ErrorMessage)> TryDeleteBookAsync(int id);
+
         Task<List<BookResponseDto>> SearchBooksAsync(BookSearchDto filter);
     }
 }

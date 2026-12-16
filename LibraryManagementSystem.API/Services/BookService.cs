@@ -135,28 +135,49 @@ namespace LibraryManagementSystem.API.Services
             return MapToResponse(book);
         }
 
-        // DELETE: Delete Book
+        // DELETE: Delete Book (throws on conflict)
         public async Task<bool> DeleteBookAsync(int id)
         {
-            var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == id);
+            var result = await TryDeleteBookAsync(id);
 
-            if(book == null)
+            if (result.StatusCode == StatusCodes.Status404NotFound)
             {
                 return false;
             }
 
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage);
+            }
+
+            return true;
+        }
+
+        // DELETE: Delete Book without throwing on business-rule conflict
+        public async Task<(bool Success, int StatusCode, string? ErrorMessage)> TryDeleteBookAsync(int id)
+        {
+            var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == id);
+
+            if (book == null)
+            {
+                return (false, StatusCodes.Status404NotFound, "Book not found.");
+            }
+
             bool hasIssueHistory = await _context.BookIssues.AnyAsync(i => i.BookId == id);
 
-            if(hasIssueHistory)
+            if (hasIssueHistory)
             {
-                throw new InvalidOperationException("This book cannot be deleted because " + "it has issue history.");
+                return (
+                    false,
+                    StatusCodes.Status409Conflict,
+                    "This book cannot be deleted because it has issue history or is currently issued.");
             }
 
             _context.Books.Remove(book);
 
             await _context.SaveChangesAsync();
 
-            return true;
+            return (true, StatusCodes.Status200OK, null);
         }
 
         public async Task<List<BookResponseDto>> SearchBooksAsync(BookSearchDto filter)

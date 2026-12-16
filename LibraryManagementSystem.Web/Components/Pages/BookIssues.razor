@@ -787,6 +787,10 @@
 
             await LoadData();
         }
+        catch (ApiRequestException ex)
+        {
+            errorMessage = ex.Message;
+        }
         catch (HttpRequestException ex)
         {
             errorMessage = ex.StatusCode switch
@@ -860,6 +864,11 @@
 
             // Refresh Issue History and Book Availability
             await LoadData();
+        }
+        catch (ApiRequestException ex)
+        {
+            errorMessage = ex.Message;
+            pendingReturnIssueId = null;
         }
         catch (HttpRequestException ex)
         {

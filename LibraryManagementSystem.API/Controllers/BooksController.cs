@@ -115,14 +115,23 @@ namespace LibraryManagementSystem.API.Controllers
                 });
             }
 
-            bool deleted = await _bookService.DeleteBookAsync(id);
+            var result = await _bookService.TryDeleteBookAsync(id);
 
-            if (!deleted)
+            if (result.StatusCode == StatusCodes.Status404NotFound)
             {
                 return NotFound(new ApiErrorResponseDto
                 {
-                    Message = "Book not found.",
+                    Message = result.ErrorMessage ?? "Book not found.",
                     StatusCode = 404
+                });
+            }
+
+            if (!result.Success)
+            {
+                return Conflict(new ApiErrorResponseDto
+                {
+                    Message = result.ErrorMessage ?? "This book cannot be deleted because it has issue history or is currently issued.",
+                    StatusCode = 409
                 });
             }
 

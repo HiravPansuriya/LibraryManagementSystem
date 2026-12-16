@@ -1,106 +1,289 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
+﻿
+@using Microsoft.AspNetCore.Components.Authorization
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">
-            📖 LMS
-        </a>
-    </div>
-</div>
+<div class="lms-sidebar">
 
-<input type="checkbox"
-       title="Navigation menu"
-       class="navbar-toggler" />
-
-<div class="nav-scrollable"
-     onclick="document.querySelector('.navbar-toggler')?.dispatchEvent(new Event('click'))">
-
-    <nav class="nav flex-column">
+    <!-- Brand Section -->
+    <div class="sidebar-brand">
 
         <AuthorizeView>
             <Authorized>
-
-                <div class="nav-item">
-                    <NavLink class="nav-link"
-                             href=""
-                             Match="NavLinkMatch.All">
-
-                        <span class="bi bi-house-door-fill-nav-menu"
-                              aria-hidden="true"></span>
-
-                        Dashboard
-
-                    </NavLink>
-                </div>
-
-                <div class="nav-item">
-                    <NavLink class="nav-link"
-                             href="books">
-
-                        <span class="bi"
-                              aria-hidden="true">📚</span>
-
-                        Book Management
-
-                    </NavLink>
-                </div>
-
-                <AuthorizeView Roles="Admin">
-                    <Authorized Context="adminContext">
-
-                        <div class="nav-item">
-                            <NavLink class="nav-link"
-                                     href="members">
-
-                                <span class="bi"
-                                      aria-hidden="true">👥</span>
-
-                                Member Management
-
-                            </NavLink>
-                        </div>
-
-                        <div class="nav-item">
-                            <NavLink class="nav-link"
-                                     href="book-issues">
-
-                                <span class="bi"
-                                      aria-hidden="true">📖</span>
-
-                                Book Issue Management
-
-                            </NavLink>
-                        </div>
-
-                    </Authorized>
-                </AuthorizeView>
-
+                <NavLink href="/dashboard" class="brand-link">
+                    <div class="brand-icon">📚</div>
+                    <div class="brand-information">
+                        <span class="brand-name">LMS</span>
+                        <span class="brand-description">Library Management</span>
+                    </div>
+                </NavLink>
             </Authorized>
 
             <NotAuthorized>
-
-                <div class="nav-item">
-                    <NavLink class="nav-link"
-                             href="login">
-
-                        Login
-
-                    </NavLink>
-                </div>
-
-                <div class="nav-item">
-                    <NavLink class="nav-link"
-                             href="register">
-
-                        Register
-
-                    </NavLink>
-                </div>
-
+                <NavLink href="/" class="brand-link">
+                    <div class="brand-icon">📚</div>
+                    <div class="brand-information">
+                        <span class="brand-name">LMS</span>
+                        <span class="brand-description">Library Management</span>
+                    </div>
+                </NavLink>
             </NotAuthorized>
-
         </AuthorizeView>
 
-    </nav>
+    </div>
+
+    <div class="sidebar-section-label">MAIN MENU</div>
+
+    <!-- Navigation -->
+    <div class="nav-scrollable">
+        <nav class="lms-navigation">
+
+            <AuthorizeView>
+                <Authorized>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link"
+                                 href="/dashboard"
+                                 Match="NavLinkMatch.All">
+                            <span class="menu-icon">🏠</span>
+                            <span class="menu-text">Dashboard</span>
+                        </NavLink>
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="/books">
+                            <span class="menu-icon">📚</span>
+                            <span class="menu-text">Book Management</span>
+                        </NavLink>
+                    </div>
+
+                    <AuthorizeView Roles="Admin">
+                        <Authorized Context="adminAuth">
+
+                            <div class="nav-item">
+                                <NavLink class="nav-link" href="/members">
+                                    <span class="menu-icon">👥</span>
+                                    <span class="menu-text">Member Management</span>
+                                </NavLink>
+                            </div>
+
+                            <div class="nav-item">
+                                <NavLink class="nav-link" href="/book-issues">
+                                    <span class="menu-icon">📖</span>
+                                    <span class="menu-text">Book Issue Management</span>
+                                </NavLink>
+                            </div>
+
+                        </Authorized>
+                    </AuthorizeView>
+
+                </Authorized>
+
+                <NotAuthorized>
+
+                    <div class="sidebar-section-label account-label">
+                        ACCOUNT
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="/login">
+                            <span class="menu-icon">🔐</span>
+                            <span class="menu-text">Login</span>
+                        </NavLink>
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="/register">
+                            <span class="menu-icon">✨</span>
+                            <span class="menu-text">Register</span>
+                        </NavLink>
+                    </div>
+
+                </NotAuthorized>
+            </AuthorizeView>
+
+        </nav>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+        <div class="footer-icon">📚</div>
+        <div>
+            <div class="footer-title">LMS Portal</div>
+            <div class="footer-subtitle">Read • Manage • Grow</div>
+        </div>
+    </div>
 
 </div>
+
+<style>
+
+    .lms-sidebar {
+        width: 100%;
+        height: 100%;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: linear-gradient(180deg, #1e293b, #17243a);
+        color: #ffffff;
+    }
+
+    .sidebar-brand {
+        padding: 23px 19px;
+        border-bottom: 1px solid rgba(255,255,255,.10);
+        margin-bottom: 18px;
+    }
+
+    .brand-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: white;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(255,255,255,.10);
+        font-size: 23px;
+    }
+
+    .brand-information {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .brand-name {
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: white;
+    }
+
+    .brand-description {
+        font-size: 10px;
+        color: #94a3b8;
+        letter-spacing: .4px;
+    }
+
+    .sidebar-section-label {
+        padding: 12px 24px;
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .account-label {
+        margin-top: 12px;
+    }
+
+    .nav-scrollable {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 12px;
+    }
+
+    .lms-navigation {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .nav-item {
+        width: 100%;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-height: 49px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all .2s ease;
+    }
+
+    .menu-icon {
+        width: 25px;
+        min-width: 25px;
+        text-align: center;
+        font-size: 18px;
+    }
+
+    .menu-text {
+        line-height: 1.4;
+    }
+
+    .nav-link:hover {
+        color: white;
+        background: rgba(255,255,255,.09);
+        transform: translateX(3px);
+    }
+
+    .nav-link.active {
+        color: white !important;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        font-weight: 700;
+        box-shadow: 0 5px 14px rgba(37,99,235,.25);
+    }
+
+    .nav-link.active:hover {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .sidebar-footer {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 18px;
+        margin-top: auto;
+        border-top: 1px solid rgba(255,255,255,.10);
+    }
+
+    .footer-icon {
+        width: 37px;
+        height: 37px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: rgba(255,255,255,.09);
+        font-size: 19px;
+    }
+
+    .footer-title {
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .footer-subtitle {
+        color: #94a3b8;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    @@media (max-width: 768px) {
+        .sidebar-brand {
+            padding: 17px 12px;
+        }
+
+        .nav-scrollable {
+            padding: 0 8px;
+        }
+
+        .nav-link {
+            padding: 10px;
+            font-size: 12px;
+        }
+    }
+
+</style>

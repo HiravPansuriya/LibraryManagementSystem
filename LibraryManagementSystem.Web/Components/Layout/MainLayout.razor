@@ -7,60 +7,335 @@
 @inject NavigationManager Navigation
 
 <div class="page">
+
+    <!-- Sidebar -->
     <div class="sidebar">
         <NavMenu />
     </div>
 
+    <!-- Main Application -->
     <main>
-        <!-- Top Navigation Area -->
-        <div class="top-row px-4 d-flex justify-content-end align-items-center">
 
-            <AuthorizeView>
-                <Authorized Context="auth">
+        <!-- Top Navigation Bar -->
+        <header class="lms-topbar">
 
-                    <div class="d-flex align-items-center gap-3">
+            <div class="topbar-heading">
+                <span class="topbar-section-icon">📚</span>
+                <div>
+                    <span class="topbar-title">Library Management System</span>
+                    <span class="topbar-subtitle">
+                        Manage your library efficiently
+                    </span>
+                </div>
+            </div>
 
-                        <span>
-                            Welcome, @auth.User.Identity?.Name
-                        </span>
+            <div class="topbar-actions">
 
-                        <span class="badge bg-primary">
-                            @auth.User.FindFirst(ClaimTypes.Role)?.Value
-                        </span>
+                <AuthorizeView>
 
-                        <button class="btn btn-danger btn-sm"
+                    <Authorized Context="auth">
+
+                        <div class="user-profile">
+
+                            <div class="user-avatar">
+                                @(auth.User.Identity?.Name?.FirstOrDefault() ?? 'U')
+                            </div>
+
+                            <div class="user-information">
+                                <span class="user-welcome">
+                                    Welcome,
+                                    @(auth.User.Identity?.Name ?? "User")
+                                </span>
+
+                                <span class="user-role">
+                                    @auth.User.FindFirst(ClaimTypes.Role)?.Value
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <button class="logout-button"
                                 @onclick="HandleLogout">
+
+                            <span>↪</span>
                             Logout
+
                         </button>
 
-                    </div>
+                    </Authorized>
 
-                </Authorized>
-            </AuthorizeView>
+                    <NotAuthorized>
 
-        </div>
+                        <div class="public-topbar-message">
+                            Your Library, Simplified.
+                        </div>
+
+                        <NavLink href="/login"
+                                 class="topbar-login">
+                            Login
+                        </NavLink>
+
+                        <NavLink href="/register"
+                                 class="topbar-register">
+                            Register
+                        </NavLink>
+
+                    </NotAuthorized>
+
+                </AuthorizeView>
+
+            </div>
+
+        </header>
 
         <!-- Main Page Content -->
         <article class="content px-4">
+
             @Body
+
         </article>
+
     </main>
+
 </div>
 
 <!-- Blazor Error UI -->
 <div id="blazor-error-ui" data-nosnippet>
+
     An unhandled error has occurred.
+
     <a href="." class="reload">Reload</a>
+
     <span class="dismiss">🗙</span>
+
 </div>
 
+<style>
+
+    /* Main Top Navigation */
+
+    .lms-topbar {
+        min-height: 76px;
+        padding: 10px 28px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+position: sticky;
+        top: 0;
+        z-index: 100;
+box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Topbar Heading */
+
+    .topbar-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .topbar-section-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        border-radius: 12px;
+        font-size: 23px;
+    }
+
+    .topbar-title {
+        display: block;
+        color: #1e293b;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .topbar-subtitle {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    /* Right Side Actions */
+
+    .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    /* User Profile */
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .user-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+display: flex;
+        justify-content: center;
+        align-items: center;
+font-size: 17px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .user-information {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .user-welcome {
+        color: #1e293b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .user-role {
+        width: fit-content;
+        padding: 2px 9px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* Logout Button */
+
+    .logout-button {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+border: none;
+        border-radius: 9px;
+padding: 10px 16px;
+background: #ef4444;
+        color: white;
+font-size: 13px;
+        font-weight: 600;
+transition: all 0.2s ease;
+    }
+
+    .logout-button:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(239, 68, 68, 0.2);
+    }
+
+    /* Public Navigation */
+
+    .public-topbar-message {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .topbar-login,
+    .topbar-register {
+        padding: 9px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .topbar-login {
+        background: #2563eb;
+        color: white;
+    }
+
+    .topbar-login:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .topbar-register {
+        border: 1px solid #2563eb;
+        color: #2563eb;
+    }
+
+    .topbar-register:hover {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    /* Responsive Design */
+
+    @@media (max-width: 768px) {
+
+        .lms-topbar {
+            padding: 10px 14px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-title {
+            font-size: 13px;
+        }
+
+        .topbar-subtitle {
+            font-size: 10px;
+        }
+
+        .topbar-actions {
+            gap: 10px;
+        }
+
+        .public-topbar-message {
+            display: none;
+        }
+}
+
+    @@media (max-width: 480px) {
+
+        .topbar-heading {
+            gap: 7px;
+        }
+
+        .topbar-section-icon {
+            width: 35px;
+            height: 35px;
+            font-size: 19px;
+        }
+
+        .user-welcome {
+            font-size: 11px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+        }
+
+        .logout-button {
+            padding: 8px 10px;
+            font-size: 11px;
+        }
+}
+
+</style>
 
 @code {
+
     private async Task HandleLogout()
     {
         await AuthApi.LogoutAsync();
 
-        Navigation.NavigateTo("/login");
+        Navigation.NavigateTo("/");
     }
-}
 
+}

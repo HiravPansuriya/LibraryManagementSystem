@@ -2,6 +2,8 @@
 @using LibraryManagementSystem.Web.Services
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.JSInterop
+
 @inject CustomAuthenticationStateProvider AuthenticationProvider
 @inject IJSRuntime JS
 
@@ -33,8 +35,9 @@
                                 <div class="container mt-5 text-center">
                                     <h2>403 - Access Denied</h2>
                                     <p>You don't have permission to access this page.</p>
+
                                     <a href="/" class="btn btn-primary">
-                                        Back to Dashboard
+                                        Back to Home
                                     </a>
                                 </div>
                             </LayoutView>
@@ -45,6 +48,7 @@
                                 <div class="container mt-5 text-center">
                                     <h2>Authentication Required</h2>
                                     <p>Please log in to access this page.</p>
+
                                     <a href="/login" class="btn btn-primary">
                                         Go to Login
                                     </a>
@@ -68,8 +72,9 @@
         <LayoutView Layout="@typeof(Layout.MainLayout)">
             <div class="container mt-5 text-center">
                 <h2>404 - Page Not Found</h2>
+
                 <a href="/" class="btn btn-primary">
-                    Back to Dashboard
+                    Back to Home
                 </a>
             </div>
         </LayoutView>
@@ -78,18 +83,19 @@
 </Router>
 
 @code {
+
     private static bool IsPublicPage(Type pageType)
     {
-        return pageType.Name is "Login" or "Register";
+        return pageType.Name is "Home" or "Login" or "Register";
     }
 
     private static string GetRequiredRoles(Type pageType)
     {
         return pageType.Name switch
         {
+            "Dashboard" => "Admin,Member",
             "Members" => "Admin",
             "BookIssues" => "Admin",
-            "Home" => "Admin,Member",
             "Books" => "Admin,Member",
             _ => "Admin"
         };

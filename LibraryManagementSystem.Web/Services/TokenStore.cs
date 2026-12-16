@@ -19,7 +19,7 @@ namespace LibraryManagementSystem.Web.Services
             try
             {
                 return await _jsRuntime.InvokeAsync<string?>(
-                    "sessionStorage.getItem",
+                    "localStorage.getItem",
                     StorageKey);
             }
             catch (InvalidOperationException)
@@ -43,7 +43,7 @@ namespace LibraryManagementSystem.Web.Services
             }
 
             await _jsRuntime.InvokeVoidAsync(
-                "sessionStorage.setItem",
+                "localStorage.setItem",
                 StorageKey,
                 token);
         }
@@ -53,7 +53,7 @@ namespace LibraryManagementSystem.Web.Services
             try
             {
                 await _jsRuntime.InvokeVoidAsync(
-                    "sessionStorage.removeItem",
+                    "localStorage.removeItem",
                     StorageKey);
             }
             catch (InvalidOperationException)

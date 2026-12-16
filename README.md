@@ -1,187 +1,133 @@
-# Library Management System
+# Athenaeum — Library Management System (LMS)
 
-A full-stack Library Management System built using **ASP.NET Core Web API, Blazor, Entity Framework Core, and SQL Server**.
+A full-stack **Library Management System** built with **ASP.NET Core Web API (.NET 10)**, **Blazor Interactive Server**, **Entity Framework Core**, and **SQL Server**.
 
-This project provides a centralized platform to manage books, library members, book issues, returns, and dashboard statistics. It includes JWT-based authentication, role-based authorization, API documentation, and validation/error handling.
+It provides a role-secured platform for librarians (**Admin**) and readers (**Member**) to manage book catalogs, member directories, 14-day book borrowing/returns, analytics dashboards, and user profiles.
 
-## Features
+---
 
-### 1. Book Management
-- Add new books.
-- View all books and individual book details.
-- Update book information.
-- Delete books.
-- Search books by title, author, ISBN, and category.
-- Filter books.
+## Key Features
 
-### 2. Member Management
-- Register and manage library members.
-- View member information.
-- Update and delete member records.
-- Search members by name and email.
+### 1. Book Catalog Management
+- Create, view, edit, and delete books with Title, Author, ISBN (unique), Category, Description, Total Copies, and Available Copies.
+- Search by title, author, ISBN, or category; filter by category and availability (`Available` / `Unavailable`).
+- Sort by title, author, newest added, or most available copies, with paginated card-grid browsing.
+- Safeguards prevent reducing `TotalCopies` below currently issued copies or deleting books with issue history.
 
-### 3. Book Issue Management
-- Issue books to library members.
-- Manage book issue records.
-- Process book returns.
-- Search book issues by book title.
+### 2. Member Directory Management (Admin)
+- Register, view, update, activate, and deactivate library members.
+- Search by name or email, filter by active status and membership date range, and sort by name or join date with pagination.
+- Self-registered users via `/register` are automatically linked to (or created as) an active `Member` record.
 
-### 4. Dashboard
-- View library statistics.
-- Monitor book and member information.
-- View book issue-related statistics.
+### 3. Book Issue & Return Management (Admin)
+- Issue available books to active members with a standard **14-day** borrowing period inside `Serializable` database transactions.
+- Process book returns and automatically restore `AvailableCopies`.
+- Search and filter issues by book title, ISBN, member name/email, status (`Issued` / `Returned`), overdue status, issue date range, and due date range, with sorting and pagination.
 
-### 5. Authentication and Authorization
-- User registration and login.
-- JWT-based authentication.
-- Role-based authorization.
-- Protected API endpoints.
+### 4. Role-Based Dashboards
+- **Admin Dashboard (`/dashboard`)**: Summary KPIs (total titles, total copies, available copies, active members, currently issued, overdue books), category distribution donut chart, issue statistics bars, 12-month membership registration chart, and recent activities.
+- **Member Dashboard (`/dashboard`)**: Personal borrowing summary, active/overdue/returned counts, and full personal borrowing history.
 
-### 6. Validation and Exception Handling
-- Input validation.
-- Model validation.
-- Global exception handling.
-- Standardized API error responses.
-- Frontend error handling.
+### 5. Authentication, Authorization & Profile Management
+- JWT Bearer authentication with ASP.NET Core `IPasswordHasher<ApplicationUser>` and `Admin` / `Member` roles.
+- Initial `Admin` account seeded at startup via `AdminSeeder` (`InitialAdmin` configuration).
+- Self-service **My Profile (`/profile`)** page to update personal details (`FullName`, `PhoneNumber`, `Address`) and change password.
 
-### 7. API Documentation
-- Swagger/OpenAPI integration.
-- Interactive API documentation.
-- JWT authentication support in Swagger UI.
+### 6. Validation, Error Handling & API Documentation
+- Centralized `GlobalExceptionMiddleware` and custom `InvalidModelStateResponseFactory` returning standardized `ApiErrorResponseDto` payloads.
+- Interactive **Swagger / OpenAPI** documentation with JWT Bearer authorization support.
+
+---
+
+## Solution Structure
+
+```text
+LibraryManagementSystem/
+├── LibraryManagementSystem.slnx
+├── LibraryManagementSystem.API/     # ASP.NET Core Web API, EF Core, Services, JWT Auth
+├── LibraryManagementSystem.Web/     # Blazor Interactive Server Frontend (Athenaeum UI)
+└── LibraryManagementSystem.Tests/   # xUnit Automated Test Suite (SQLite in-memory)
+```
+
+---
 
 ## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| C# | Backend programming language |
-| .NET 10 | Application framework |
-| ASP.NET Core Web API | REST API development |
-| Blazor | Frontend development |
-| Entity Framework Core | ORM and database operations |
+| C# / .NET 10 | Application & API framework |
+| ASP.NET Core Web API | RESTful backend services |
+| Blazor Interactive Server | Responsive frontend UI |
+| Entity Framework Core | ORM, migrations, and data access |
 | SQL Server | Relational database |
-| JWT | Authentication |
-| Swagger / OpenAPI | API documentation |
-| Postman | API testing |
-| Git and GitHub | Version control |
-
-## Project Structure
-
-The solution contains two main applications:
-
-- **LibraryManagementSystem.API** — Backend API, business logic, authentication, and database operations.
-- **LibraryManagementSystem.Web** — Blazor frontend application.
-
-## Prerequisites
-
-Install the following software before running the project:
-
-- Visual Studio 2026
-- .NET 10 SDK
-- SQL Server
-- SQL Server Management Studio (SSMS)
-- Postman (optional, for API testing)
-- Git
-
-## Getting Started
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/HiravPansuriya/LibraryManagementSystem.git
-```
-
-### 2. Open the Solution
-
-Open `LibraryManagementSystem.sln` in Visual Studio.
-
-### 3. Configure the Database
-
-Configure the SQL Server connection string in the API project's configuration.
-
-Example:
-
-```json
-{
-  "ConnectionStrings": {
-    "LibraryDb": "YOUR_SQL_SERVER_CONNECTION_STRING"
-  }
-}
-```
-
-Replace the example with your actual SQL Server connection details.
-
-### 4. Configure JWT Settings
-
-Configure the JWT settings required by the API:
-
-- Signing key
-- Issuer
-- Audience
-- Token expiration
-
-Keep secrets out of source control. Use User Secrets or environment variables for sensitive configuration.
-
-### 5. Restore Dependencies
-
-Run:
-
-```bash
-dotnet restore
-```
-
-### 6. Build the Solution
-
-```bash
-dotnet build
-```
-
-### 7. Run the Applications
-
-Start the API and Blazor Web projects using Visual Studio's startup project configuration.
-
-Make sure the API URL and frontend API configuration match.
-
-## API Documentation
-
-After starting the API application in Development mode, open:
-
-```text
-https://localhost:YOUR_API_PORT/swagger
-```
-
-Swagger provides interactive documentation for exploring and testing API endpoints.
-
-## API Modules
-
-- Authentication
-- Books
-- Members
-- Book Issues
-- Dashboard
-
-## Testing
-
-The project has been tested through:
-
-- Swagger UI
-- Postman
-- Frontend and backend integration testing
-- Authentication and authorization testing
-- Validation and exception handling testing
-
-## Future Improvements
-
-- Automated unit and integration test suites.
-- Advanced reporting and analytics.
-- Fine-grained audit logging.
-- Deployment to a cloud platform.
-
-## Author
-
-**Hirav Pansuriya**
-
-GitHub: https://github.com/HiravPansuriya
+| JWT Bearer | Stateless authentication & role authorization |
+| Swashbuckle (Swagger) | Interactive API documentation |
+| xUnit + EF Core SQLite | Automated unit and integration tests |
 
 ---
 
-*Library Management System — A full-stack application developed to manage library operations efficiently.*
+## Getting Started
+
+### Prerequisites
+- .NET 10 SDK
+- SQL Server & SQL Server Management Studio (SSMS)
+- Visual Studio 2026 (or VS Code / JetBrains Rider)
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/HiravPansuriya/LibraryManagementSystem.git
+cd LibraryManagementSystem
+```
+
+### 2. Configure API Settings
+In `LibraryManagementSystem.API` (via `appsettings.Development.json` or User Secrets), configure:
+- **`ConnectionStrings:LibraryDb`**: Your SQL Server connection string.
+- **`Jwt`**: `Key` (at least 32 characters), `Issuer`, `Audience`, and `ExpirationMinutes`.
+- **`InitialAdmin`**: `FullName`, `Email`, and `Password` (at least 12 characters) for the seeded Admin account.
+
+### 3. Apply Database Migrations
+```bash
+dotnet ef database update --project LibraryManagementSystem.API
+```
+
+### 4. Run the Solution
+Start both `LibraryManagementSystem.API` and `LibraryManagementSystem.Web` (e.g., via Visual Studio multiple startup projects or separate terminals):
+```bash
+dotnet run --project LibraryManagementSystem.API
+dotnet run --project LibraryManagementSystem.Web
+```
+
+- **Swagger UI** (Development): `https://localhost:7259/swagger`
+- **Blazor Web App**: `https://localhost:7188`
+
+---
+
+## API Endpoints Overview
+
+| Module | Endpoints | Access |
+|---|---|---|
+| **Auth** | `POST /api/auth/register`, `POST /api/auth/login` | Public |
+| **Profile** | `GET /api/auth/profile`, `PUT /api/auth/profile`, `POST /api/auth/change-password` | Authenticated |
+| **Books** | `GET /api/books`, `GET /api/books/{id}` | Authenticated |
+| **Books (Write)** | `POST /api/books`, `PUT /api/books/{id}`, `DELETE /api/books/{id}` | Admin |
+| **Members** | `GET /api/members`, `GET /api/members/{id}`, `POST /api/members`, `PUT /api/members/{id}`, `PATCH /api/members/{id}/activate`, `PATCH /api/members/{id}/deactivate` | Admin |
+| **Book Issues** | `GET /api/bookissues`, `GET /api/bookissues/{id}`, `POST /api/bookissues`, `POST /api/bookissues/{id}/return` | Admin |
+| **Dashboard** | `GET /api/dashboard/summary`, `GET /api/dashboard/analytics`, `GET /api/dashboard/recent-activities` | Admin |
+| **Member Dashboard** | `GET /api/dashboard/member` | Member |
+| **Health** | `GET /api/health` | Public |
+
+---
+
+## Testing
+
+Run the automated test suite (`LibraryManagementSystem.Tests`):
+```bash
+dotnet test LibraryManagementSystem.Tests/LibraryManagementSystem.Tests.csproj
+```
+
+---
+
+## Author
+
+**Hirav Pansuriya**  
+GitHub: https://github.com/HiravPansuriya

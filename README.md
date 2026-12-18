@@ -127,6 +127,15 @@ dotnet test LibraryManagementSystem.Tests/LibraryManagementSystem.Tests.csproj
 
 ---
 
+## Project & AI Agent Documentation
+
+- [`architecture.md`](architecture.md) — Solution architecture, database schema, auth flow, and frontend design system.
+- [`rules.md`](rules.md) — Coding standards, validation/error-handling rules, and UI/testing conventions.
+- [`skills.md`](skills.md) — Step-by-step playbooks for adding API endpoints, Blazor pages, filters, and debugging.
+- [`agent.md`](agent.md) — Entry-point guide and workflow checklist for AI agents working on this repository.
+
+---
+
 ## Author
 
 **Hirav Pansuriya**  
